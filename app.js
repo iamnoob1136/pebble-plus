@@ -82,9 +82,9 @@
   $("#mobile-menu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
   $("#theme-toggle").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("pebble-plus-dark",document.body.classList.contains("dark")?"1":"0");});
   // One-time visual refresh: start in the light neumorphic theme.
-  if (!localStorage.getItem("pebble-plus-dynamic-defaulted")) {
+  if (!localStorage.getItem("pebble-plus-depth-theme-v2")) {
     localStorage.setItem("pebble-plus-dark","1");
-    localStorage.setItem("pebble-plus-dynamic-defaulted","1");
+    localStorage.setItem("pebble-plus-depth-theme-v2","1");
   }
   if(localStorage.getItem("pebble-plus-dark")==="1")document.body.classList.add("dark");
 
