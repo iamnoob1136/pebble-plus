@@ -81,12 +81,10 @@
   $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
   $("#mobile-menu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
   $("#theme-toggle").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("pebble-plus-dark",document.body.classList.contains("dark")?"1":"0");});
-  // One-time visual refresh: start in the light neumorphic theme.
-  if (!localStorage.getItem("pebble-plus-depth-theme-v3")) {
-    localStorage.setItem("pebble-plus-dark","1");
-    localStorage.setItem("pebble-plus-depth-theme-v3","1");
-  }
-  if(localStorage.getItem("pebble-plus-dark")==="1")document.body.classList.add("dark");
+  // Force the intended dark neumorphic theme on this redesign; clear stale light preference.
+  localStorage.setItem("pebble-plus-dark","1");
+  localStorage.setItem("pebble-plus-depth-theme-v4","1");
+  document.body.classList.add("dark");
 
   function render(){
     const done=data.tasks.filter(t=>t.done).length, total=data.tasks.length;
