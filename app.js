@@ -82,9 +82,9 @@
   $("#mobile-menu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
   $("#theme-toggle").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("pebble-plus-dark",document.body.classList.contains("dark")?"1":"0");});
   // One-time visual refresh: start in the light neumorphic theme.
-  if (!localStorage.getItem("pebble-plus-neomorph-defaulted")) {
-    localStorage.setItem("pebble-plus-dark","0");
-    localStorage.setItem("pebble-plus-neomorph-defaulted","1");
+  if (!localStorage.getItem("pebble-plus-dynamic-defaulted")) {
+    localStorage.setItem("pebble-plus-dark","1");
+    localStorage.setItem("pebble-plus-dynamic-defaulted","1");
   }
   if(localStorage.getItem("pebble-plus-dark")==="1")document.body.classList.add("dark");
 
@@ -112,11 +112,13 @@
     bindChecks();
   }
   function empty(title,desc){return '<div class="empty-state"><strong>'+title+'</strong>'+desc+'</div>';}
-  function taskHTML(t){return '<div class="task-row"><button class="check-button '+(t.done?"checked":"")+'" data-task="'+t.id+'">'+(t.done?"✓":"")+'</button><span class="task-title '+(t.done?"completed":"")+'">'+esc(t.title)+'</span><span class="task-meta">'+esc(t.time||"")+'</span><i class="priority-dot '+esc(t.priority||"medium")+'"></i></div>';}
+  function taskHTML(t){return '<div class="task-row"><button class="check-button '+(t.done?"checked":"")+'" data-task="'+t.id+'" aria-label="Toggle task">'+(t.done?"✓":"")+'</button><span class="task-title '+(t.done?"completed":"")+'">'+esc(t.title)+'</span><span class="task-meta">'+esc(t.time||"")+'</span><i class="priority-dot '+esc(t.priority||"medium")+'"></i><span class="task-actions"><button class="task-action" data-edit-task="'+t.id+'" aria-label="Edit task">Edit</button><button class="task-action" data-delete-task="'+t.id+'" aria-label="Delete task">×</button></span></div>';}
   function habitHTML(h){return '<div class="habit-row"><span class="habit-emoji">'+esc(h.emoji)+'</span><span class="habit-name">'+esc(h.name)+'</span><button class="check-button '+(h.done?"checked":"")+'" data-habit="'+h.id+'">'+(h.done?"✓":"")+'</button></div>';}
   function bindChecks(){
     $$("[data-task]").forEach(b=>b.onclick=()=>{const t=data.tasks.find(x=>x.id===Number(b.dataset.task));if(t){t.done=!t.done;persist();render();}});
-    $$("[data-habit]").forEach(b=>b.onclick=()=>{const h=data.habits.find(x=>x.id===Number(b.dataset.habit));if(h){h.done=!h.done;persist();render();}});
+    $("[data-habit]").forEach(b=>b.onclick=()=>{const h=data.habits.find(x=>x.id===Number(b.dataset.habit));if(h){h.done=!h.done;persist();render();}});
+    $("[data-delete-task]").forEach(b=>b.onclick=()=>{const t=data.tasks.find(x=>x.id===Number(b.dataset.deleteTask));if(t&&confirm('Delete "'+t.title+'"?')){data.tasks=data.tasks.filter(x=>x.id!==t.id);persist();render();toast("Task deleted.");}});
+    $("[data-edit-task]").forEach(b=>b.onclick=()=>{const t=data.tasks.find(x=>x.id===Number(b.dataset.editTask));if(!t)return;const title=prompt("Edit task",t.title);if(title===null)return;if(!title.trim()){toast("Task title cannot be empty.");return;}t.title=title.trim();persist();render();toast("Task updated.");});
   }
   $$(".filter-chip").forEach(b=>b.onclick=()=>{$$(".filter-chip").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");taskFilter=b.dataset.filter;render();});
 
