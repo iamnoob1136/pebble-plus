@@ -22,6 +22,7 @@
       <nav class="main-nav" aria-label="Main navigation">
         <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Overview</button>
         <button class="nav-item" data-view="planner"><span class="nav-icon">▦</span>My day</button>
+        <button class="nav-item" data-view="calendar"><span class="nav-icon">▣</span>Calendar</button>
         <button class="nav-item" data-view="tasks"><span class="nav-icon">☷</span>Tasks <span class="nav-count" id="task-count">0</span></button>
         <button class="nav-item" data-view="habits"><span class="nav-icon">✳</span>Habits</button>
         <button class="nav-item" data-view="focus"><span class="nav-icon">◷</span>Focus</button>
@@ -113,6 +114,7 @@
           </div>
           <p class="muted personal-note">Your agenda stays flexible around internship duties. No hospital duty timings have been assumed.</p>
         </article>
+        <article class="panel home-calendar-panel" id="home-calendar-events"></article>
         <div class="dashboard-grid">
           <article class="panel tasks-panel">
             <div class="panel-heading"><div><div class="eyebrow">KEEP IT MOVING</div><h3>Today's priorities</h3></div><button class="round-arrow" data-go="tasks">↗</button></div>
@@ -131,6 +133,26 @@
       <section class="content hidden" id="view-planner">
         <div class="page-heading"><div><div class="eyebrow">MAKE ROOM FOR WHAT MATTERS</div><h1>Your <em>day.</em></h1><p class="subheading">A gentle plan is better than a perfect one.</p></div><button class="new-button" id="planner-add">＋ Add event</button></div>
         <div class="panel planner-panel"><div class="planner-date-row"><div><strong id="planner-date"></strong><span class="muted">Your daily timeline</span></div><span class="today-tag">TODAY</span></div><div id="timeline" class="timeline"></div></div>
+      </section>
+
+
+      <section class="content hidden" id="view-calendar">
+        <div class="page-heading calendar-heading"><div><div class="eyebrow">YOUR TIME, IN ONE PLACE</div><h1>Your <em>calendar.</em></h1><p class="subheading">Google Calendar, alongside your Pebble+ plans.</p></div><div class="calendar-actions"><button class="icon-button" id="calendar-sync" title="Refresh Google Calendar">↻</button><button class="new-button" id="calendar-add">＋ Add event</button></div></div>
+        <div class="panel calendar-connect-panel">
+          <div class="calendar-connect-copy"><span class="google-mark">G</span><div><strong id="calendar-connection-title">Connect Google Calendar</strong><p id="calendar-connection-status">Connect your Google account to view and manage events here.</p></div></div>
+          <div class="calendar-connect-controls"><input id="google-client-id" type="text" placeholder="Google OAuth Client ID" aria-label="Google OAuth Client ID"><button class="new-button" id="google-connect">Connect Google</button></div>
+          <small class="calendar-help">Create a Web application OAuth client in Google Cloud, enable Google Calendar API, and add <code>https://iamnoob1136.github.io</code> as an authorised JavaScript origin. The client ID is public; never paste a client secret here.</small>
+        </div>
+        <div class="calendar-layout">
+          <div class="panel calendar-month-panel"><div class="calendar-month-head"><button class="round-arrow" id="calendar-prev">‹</button><strong id="calendar-month-label"></strong><button class="round-arrow" id="calendar-next">›</button><button class="calendar-today" id="calendar-today">Today</button></div><div class="calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="calendar-grid" id="calendar-grid"></div></div>
+          <div class="panel calendar-agenda-panel"><div class="calendar-agenda-head"><div><div class="eyebrow">SELECTED DAY</div><h3 id="calendar-selected-label">Today</h3></div><span class="today-tag" id="calendar-event-count">0 EVENTS</span></div><div id="calendar-agenda" class="calendar-agenda"></div></div>
+        </div>
+        <form class="panel calendar-event-form hidden" id="calendar-event-form">
+          <div class="panel-heading"><div><div class="eyebrow">MAKE IT HAPPEN</div><h3 id="calendar-form-title">New calendar event</h3></div><button type="button" class="task-action" id="calendar-form-close">Close</button></div>
+          <div class="calendar-form-grid"><label>Event title<input name="summary" required placeholder="What are you doing?"></label><label>Date<input name="date" type="date" required></label><label>Starts<input name="start" type="time" required value="09:00"></label><label>Ends<input name="end" type="time" required value="10:00"></label><label class="calendar-description-field">Description<textarea name="description" placeholder="Optional details"></textarea></label></div>
+          <div class="calendar-form-actions"><button type="button" class="cancel-button" id="calendar-form-cancel">Cancel</button><button class="new-button" type="submit">Save to Google Calendar</button></div><input type="hidden" name="eventId">
+        </form>
+        <p class="calendar-footnote">Events are read from Google Calendar when you connect or refresh. Changes made in Pebble+ are written back to Google Calendar. Access tokens stay in this browser session.</p>
       </section>
 
       <section class="content hidden" id="view-tasks">
@@ -166,6 +188,7 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">A FRESH START</div><h2 id="modal-title">Add something</h2></div><button class="icon-button" id="modal-close" aria-label="Close">×</button></div><form id="modal-form"><div id="modal-fields"></div><div class="modal-actions"><button type="button" class="cancel-button" id="modal-cancel">Cancel</button><button class="new-button" type="submit" id="modal-submit">Save</button></div></form></div>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="./app.js?v=dynamic-spectrum-7"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="./app.js?v=calendar-integration-8"></script>
 </body>
 </html>
