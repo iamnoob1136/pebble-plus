@@ -125,3 +125,45 @@ body.dark .toast{background:#c6efdc;color:#14221b}
   .stats-grid{gap:10px}
   .stat-card{padding:14px}
 }
+
+/* DYNAMIC SPECTRUM — palette inspired by the supplied identity. Flat surfaces, crisp edges, separate themes. */
+:root{--bg:#f4f3f0;--surface:#fff;--surface-2:#eeece8;--ink:#24232a;--muted:#777781;--line:#dedde0;--green:#54bfae;--green-dark:#267f76;--green-pale:#e0f4ef;--coral:#f18489;--yellow:#f1d66e;--cyan:#76dfe2;--blue:#85b9f5;--violet:#a18be9;--raised:0 5px 18px rgba(28,27,34,.055);--inset:none}
+body{background:var(--bg);color:var(--ink)}
+.sidebar{background:#eeedea;box-shadow:none;border-right:1px solid #dcdadd}
+.topbar{background:rgba(244,243,240,.94);box-shadow:none;border-bottom:1px solid var(--line)}
+.brand-mark{background:#202027;color:#a8e6cf;box-shadow:none;border:0}.brand-name span{color:var(--cyan)}
+.nav-item.active{background:#202027;color:#a8e6cf;box-shadow:none}.nav-item:hover{background:#e5e3e1}
+.upgrade-card{background:#202027;color:#f5f4f0;border:1px solid #34343d;box-shadow:none}.upgrade-card strong{color:#f5f4f0}.upgrade-card p{color:#a5a4ad}
+.new-button{background:#a8e6cf;color:#17211f;border:0;box-shadow:none}.new-button:hover{background:#8ddbc1;transform:translateY(-1px)}
+.icon-button,.date-pill,.round-arrow,.filter-chip,.preset,.cancel-button,.check-button,.habit-emoji,.task-action{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.icon-button:active,.round-arrow:active,.filter-chip:active,.preset:active,.cancel-button:active,.check-button:active{box-shadow:none;transform:translateY(1px)}
+.hero-card{background:#202027;color:#f5f4f0;border:1px solid #34343d;box-shadow:none;border-radius:16px;overflow:hidden}
+.hero-copy h2,.hero-copy h2 em{color:#f5f4f0}.hero-copy h2 em{color:#a8e6cf}.hero-copy p{color:#b1b0b8}.hero-kicker,.text-button,.subtle-button{color:#a8e6cf}
+.hero-art{width:44%;opacity:1}.hero-art .sun,.hero-art .hill,.hero-art .tiny-star,.hero-art .art-note{display:none}
+.hero-art:before{content:"";position:absolute;width:min(270px,75%);aspect-ratio:1;right:18%;top:50%;transform:translateY(-50%);border-radius:50%;background:repeating-conic-gradient(from -8deg,#f18489 0deg 2.1deg,transparent 2.1deg 5deg,#f1d66e 5deg 7.1deg,transparent 7.1deg 10deg,#76dfe2 10deg 12.1deg,transparent 12.1deg 15deg,#a18be9 15deg 17.1deg,transparent 17.1deg 20deg,#f6f5f2 20deg 22.1deg,transparent 22.1deg 25deg);-webkit-mask:radial-gradient(circle,transparent 0 34%,#000 35% 65%,transparent 66%);mask:radial-gradient(circle,transparent 0 34%,#000 35% 65%,transparent 66%)}
+.stat-card,.panel,.habit-card,.note-card,.goal-card,.personal-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--raised)}
+.stat-card{border-top:2px solid var(--coral)}.stats-grid .stat-card:nth-child(2){border-top-color:var(--yellow)}.stats-grid .stat-card:nth-child(3){border-top-color:var(--cyan)}
+.stat-icon{background:#f0efed;color:#292831;box-shadow:none}.stat-icon.lavender{background:#eeebfa;color:#8270ca}.stat-icon.sage{background:#e0f4ef;color:#267f76}.stat-icon.peach{background:#fff0e9;color:#c66d70}
+.mini-progress,.large-progress,.goal-progress{background:#e8e7e7;box-shadow:none}.mini-progress i,.large-progress i,.goal-progress i{background:linear-gradient(90deg,var(--coral),var(--yellow),var(--cyan),var(--violet))}
+.personal-grid>div,.timeline-event,.habit-summary,.habit-encouragement{background:#eeecea;color:#3c3b43;box-shadow:none;border:1px solid var(--line)}
+.task-row,.habit-row{border-color:var(--line)}.check-button.checked{background:#dff4eb;color:#267f76;border-color:#b8e5d6;box-shadow:none}
+.filter-chip.selected,.preset.active{background:#e0f4ef;color:#267f76;border-color:#b8e5d6;box-shadow:none}
+.modal{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 55px rgba(0,0,0,.18)}
+.modal-field input,.modal-field select,.modal-field textarea{background:var(--surface-2);color:var(--ink);box-shadow:none;border:1px solid var(--line)}.timer-ring{box-shadow:none}
+body.dark{--bg:#17171d;--surface:#202027;--surface-2:#292931;--ink:#f1f0f2;--muted:#a3a1ab;--line:#363640;--green:#a8e6cf;--green-dark:#b9f0df;--green-pale:#243b35;--raised:0 6px 20px rgba(0,0,0,.2);--inset:none;background:#17171d;color:#f1f0f2}
+body.dark .sidebar{background:#1b1b22;border-color:#303039;box-shadow:none}body.dark .topbar{background:rgba(27,27,34,.96);border-color:#303039;box-shadow:none}
+body.dark .brand-name,body.dark .welcome-row h1,body.dark .page-heading h1,body.dark .section-heading h2,body.dark .panel-heading h3,body.dark .stat-number,body.dark .task-title,body.dark .habit-name,body.dark .note-card h3,body.dark .goal-card h3{color:#f1f0f2}
+body.dark .brand-name span{color:var(--cyan)}body.dark .nav-item{color:#a8a6b0}body.dark .nav-item:hover{background:#25252e;color:#f1f0f2}body.dark .nav-item.active{background:#292b31;color:#a8e6cf;box-shadow:none}
+body.dark .upgrade-card{background:#111116;color:#f1f0f2;border-color:#363640;box-shadow:none}body.dark .upgrade-card strong{color:#f1f0f2}
+body.dark .icon-button,body.dark .date-pill,body.dark .round-arrow,body.dark .filter-chip,body.dark .preset,body.dark .cancel-button,body.dark .check-button,body.dark .habit-emoji,body.dark .task-action{background:#202027;color:#e5e3e8;border-color:#363640;box-shadow:none}
+body.dark .new-button{background:#a8e6cf;color:#17211f;border:0;box-shadow:none}
+body.dark .hero-card{background:#202027;color:#f1f0f2;border-color:#363640;box-shadow:none}body.dark .hero-copy h2{color:#f1f0f2}body.dark .hero-copy h2 em{color:#a8e6cf}body.dark .hero-copy p{color:#aaa8b2}body.dark .hero-kicker,body.dark .text-button,body.dark .subtle-button{color:#a8e6cf}
+body.dark .stat-card,body.dark .panel,body.dark .habit-card,body.dark .note-card,body.dark .goal-card,body.dark .personal-card{background:#202027;color:#f1f0f2;border-color:#363640;box-shadow:var(--raised)}
+body.dark .stat-icon{background:#292931;color:#a8e6cf;box-shadow:none}body.dark .stat-icon.lavender{background:#302b42;color:#b5a5f5}body.dark .stat-icon.sage{background:#203a34;color:#a8e6cf}body.dark .stat-icon.peach{background:#40292b;color:#f2a0a1}
+body.dark .mini-progress,body.dark .large-progress,body.dark .goal-progress{background:#111116;box-shadow:none}
+body.dark .personal-grid>div,body.dark .timeline-event,body.dark .habit-summary,body.dark .habit-encouragement{background:#25252d;color:#dedce2;box-shadow:none;border-color:#363640}
+body.dark .task-row,body.dark .habit-row{border-color:#303039}body.dark .check-button.checked{background:#203a34;color:#a8e6cf;border-color:#36584e;box-shadow:none}
+body.dark .filter-chip.selected,body.dark .preset.active{background:#243b35;color:#a8e6cf;border-color:#36584e;box-shadow:none}
+body.dark .modal{background:#202027;color:#f1f0f2;border-color:#3a3a45}body.dark .modal-field input,body.dark .modal-field select,body.dark .modal-field textarea{background:#17171d;color:#f1f0f2;border-color:#363640;box-shadow:none}
+body.dark .toast{background:#a8e6cf;color:#17211f}
+@media(max-width:760px){.hero-art{width:38%;opacity:.7}.hero-art:before{right:0;width:220px}}
