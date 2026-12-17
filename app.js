@@ -74,7 +74,7 @@
     $$(".content").forEach(x=>x.classList.add("hidden"));
     $("#view-"+view).classList.remove("hidden");
     $$(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
-    $("#crumb-current").textContent=({home:"Overview",planner:"My day",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
+    $("#crumb-current").textContent=({home:"Overview",planner:"My day",calendar:"Calendar",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
     $("#sidebar").classList.remove("open"); render();
   }
   $$("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
@@ -101,7 +101,9 @@
     $("#home-task-list").innerHTML=data.tasks.slice(0,5).map(taskHTML).join("")||empty("Nothing on your list yet","Add one small thing to get started.");
     $("#home-habit-list").innerHTML=data.habits.slice(0,5).map(habitHTML).join("")||empty("No habits yet","Add a habit you'd like to nurture.");
     $("#all-task-list").innerHTML=(data.tasks.filter(t=>taskFilter==="all"||(taskFilter==="done"?t.done:!t.done)).map(taskHTML).join(""))||empty("A clear little space","There are no tasks in this view.");
-    $("#timeline").innerHTML=data.events.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(e=>'<div class="timeline-row"><div class="timeline-time">'+esc(e.time)+'</div><div class="timeline-event"><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail||"")+'</p></div></div>').join("")||empty("No plans just yet","Add an event to shape your day.");
+    const localTimeline=data.events.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(e=>'<div class="timeline-row"><div class="timeline-time">'+esc(e.time)+'</div><div class="timeline-event"><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail||"")+'</p></div></div>').join("");
+    const todaysGoogle=googleEvents.filter(e=>googleEventDate(e)===localDateKey(new Date())).map(e=>'<div class="timeline-row"><div class="timeline-time">'+esc(googleEventTime(e))+'</div><div class="timeline-event google-timeline-event"><strong>'+esc(e.summary||"(No title)")+'</strong><p>Google Calendar</p></div></div>').join("");
+    $("#timeline").innerHTML=localTimeline+todaysGoogle||empty("No plans just yet","Add an event to shape your day.");
     $("#habit-cards").innerHTML=data.habits.map(h=>'<div class="habit-card"><span class="habit-emoji">'+esc(h.emoji)+'</span><div class="habit-card-main"><strong>'+esc(h.name)+'</strong><small>'+(h.done?"Completed today · lovely work":"A little progress, today")+'</small></div><button class="check-button '+(h.done?"checked":"")+'" data-habit="'+h.id+'">'+(h.done?"✓":"")+'</button></div>').join("")||empty("Start with one habit","Choose something small and meaningful.");
     $("#habit-summary-count").textContent=hd+" of "+ht;
     $("#habit-summary-progress").style.width=(ht?hd/ht*100:0)+"%";
@@ -147,5 +149,131 @@
   $("#search-open").onclick=()=>{const q=prompt("Search your tasks and notes");if(!q)return;const term=q.toLowerCase();const found=[...data.tasks.filter(x=>x.title.toLowerCase().includes(term)),...data.notes.filter(x=>(x.title+" "+x.body).toLowerCase().includes(term))];toast(found.length?found.length+" matching item(s) found":"No matches yet.");};
   $("#profile-button").onclick=()=>toast("Your personal workspace · saved on this device");
   $("#add-task-inline").setAttribute("title","Create a new task");
+
+  // Google Calendar integration. OAuth access tokens stay in memory only.
+  let googleAccessToken=null,googleEvents=[],calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  let selectedCalendarDate=new Date().toISOString().slice(0,10);
+  const googleClientInput=$("#google-client-id");
+  googleClientInput.value=localStorage.getItem("pebble-plus-google-client-id")||"";
+  const localDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  const googleEventDate=e=>(e.start?.dateTime||e.start?.date||"").slice(0,10);
+  const googleEventTime=e=>e.start?.dateTime?new Date(e.start.dateTime).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"All day";
+  const googleEventEnd=e=>e.end?.dateTime?new Date(e.end.dateTime).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+  function calendarStatus(title,message,connected=false){
+    $("#calendar-connection-title").textContent=title;
+    $("#calendar-connection-status").textContent=message;
+    $("#google-connect").textContent=connected?"Reconnect / refresh":"Connect Google";
+  }
+  async function googleApi(path,method="GET",body){
+    if(!googleAccessToken)throw new Error("Connect Google Calendar first.");
+    const response=await fetch("https://www.googleapis.com/calendar/v3/"+path,{
+      method,headers:{"Authorization":"Bearer "+googleAccessToken,"Content-Type":"application/json"},
+      ...(body?{body:JSON.stringify(body)}:{})
+    });
+    if(response.status===204)return null;
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error?.message||"Google Calendar request failed ("+response.status+").");
+    return result;
+  }
+  function calendarRange(){
+    const first=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1);
+    const last=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0);
+    const start=new Date(first);start.setDate(start.getDate()-start.getDay());
+    const end=new Date(last);end.setDate(end.getDate()+(6-end.getDay())+1);
+    return{start:start.toISOString(),end:end.toISOString()};
+  }
+  async function syncGoogleCalendar(){
+    if(!googleAccessToken)return;
+    try{
+      const range=calendarRange();
+      const result=await googleApi("calendars/primary/events?"+new URLSearchParams({timeMin:range.start,timeMax:range.end,singleEvents:"true",orderBy:"startTime",maxResults:"2500"}));
+      googleEvents=result.items||[];
+      calendarStatus("Google Calendar connected","Synced just now · "+googleEvents.length+" events loaded.",true);
+      renderCalendar();renderHomeCalendar();render();
+    }catch(error){toast(error.message);calendarStatus("Calendar needs attention",error.message,false);}
+  }
+  function connectGoogle(){
+    const clientId=googleClientInput.value.trim();
+    if(!clientId){toast("Paste your Google OAuth Client ID first.");googleClientInput.focus();return;}
+    if(!clientId.endsWith(".apps.googleusercontent.com")){toast("That doesn't look like a Google OAuth Client ID.");return;}
+    localStorage.setItem("pebble-plus-google-client-id",clientId);
+    if(!window.google?.accounts?.oauth2){toast("Google sign-in is still loading. Try again in a moment.");return;}
+    const tokenClient=google.accounts.oauth2.initTokenClient({
+      client_id:clientId,scope:"https://www.googleapis.com/auth/calendar.events",
+      callback:async response=>{
+        if(response.error){toast(response.error_description||response.error);return;}
+        googleAccessToken=response.access_token;await syncGoogleCalendar();
+      },
+      error_callback:error=>toast(error.message||"Google sign-in was cancelled.")
+    });
+    tokenClient.requestAccessToken({prompt:googleAccessToken?"":"consent"});
+  }
+  function renderCalendar(){
+    const grid=$("#calendar-grid");if(!grid)return;
+    const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();
+    $("#calendar-month-label").textContent=calendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+    $("#calendar-selected-label").textContent=new Date(selectedCalendarDate+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+    const offset=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate(),cells=[];
+    for(let i=0;i<42;i++){
+      const day=i-offset+1,date=new Date(year,month,day),key=localDateKey(date),inMonth=day>0&&day<=days;
+      const count=googleEvents.filter(e=>googleEventDate(e)===key).length;
+      cells.push('<button class="calendar-day '+(inMonth?"":"outside-month")+' '+(key===selectedCalendarDate?"selected":"")+' '+(key===localDateKey(new Date())?"is-today":"")+'" data-calendar-day="'+key+'"><span>'+date.getDate()+'</span>'+(count?'<i class="calendar-day-dot">'+(count>9?"9+":count)+'</i>':"")+'</button>');
+    }
+    grid.innerHTML=cells.join("");
+    grid.querySelectorAll("[data-calendar-day]").forEach(b=>b.onclick=()=>{selectedCalendarDate=b.dataset.calendarDay;renderCalendar();});
+    const events=googleEvents.filter(e=>googleEventDate(e)===selectedCalendarDate).sort((a,b)=>(a.start?.dateTime||a.start?.date||"").localeCompare(b.start?.dateTime||b.start?.date||""));
+    $("#calendar-event-count").textContent=events.length+" EVENT"+(events.length===1?"":"S");
+    $("#calendar-agenda").innerHTML=events.map(e=>'<article class="calendar-event-item"><div class="calendar-event-time">'+esc(googleEventTime(e))+(googleEventEnd(e)?" – "+esc(googleEventEnd(e)):"")+'</div><div class="calendar-event-info"><strong>'+esc(e.summary||"(No title)")+'</strong><p>'+esc(e.description||e.location||"Google Calendar event")+'</p></div><div class="calendar-event-actions"><button class="task-action" data-calendar-edit="'+esc(e.id)+'">Edit</button><button class="task-action" data-calendar-delete="'+esc(e.id)+'">×</button></div></article>').join("")||'<div class="empty-state"><strong>No events on this day</strong>'+(googleAccessToken?"A little open space in your calendar.":"Connect Google Calendar to load your events.")+'</div>';
+    grid.querySelectorAll("[data-calendar-edit]").forEach(()=>{});
+    $("#calendar-agenda").querySelectorAll("[data-calendar-edit]").forEach(b=>b.onclick=()=>editGoogleEvent(b.dataset.calendarEdit));
+    $("#calendar-agenda").querySelectorAll("[data-calendar-delete]").forEach(b=>b.onclick=()=>deleteGoogleEvent(b.dataset.calendarDelete));
+  }
+  function renderHomeCalendar(){
+    const host=$("#home-calendar-events");if(!host)return;
+    const today=localDateKey(new Date()),upcoming=googleEvents.filter(e=>googleEventDate(e)>=today).slice(0,3);
+    host.innerHTML='<div class="panel-heading"><div><div class="eyebrow">YOUR SCHEDULE</div><h3>Coming up</h3></div><button class="subtle-button" data-go="calendar">Open calendar ↗</button></div>'+
+      (upcoming.length?upcoming.map(e=>'<div class="home-calendar-event"><span>'+esc(new Date(googleEventDate(e)+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'</span><strong>'+esc(e.summary||"(No title)")+'</strong><small>'+esc(googleEventTime(e))+'</small></div>').join(""):'<p class="muted">'+(googleAccessToken?"No upcoming events in this month.":"Connect Google Calendar to see your schedule here.")+'</p>');
+    host.querySelector("[data-go=calendar]")?.addEventListener("click",()=>go("calendar"));
+  }
+  function showCalendarForm(event=null){
+    if(!googleAccessToken){toast("Connect Google Calendar before adding events.");return;}
+    const form=$("#calendar-event-form");
+    form.elements.summary.value=event?.summary||"";
+    form.elements.date.value=event?(event.start?.date||googleEventDate(event)):selectedCalendarDate;
+    form.elements.start.value=event?.start?.dateTime?new Date(event.start.dateTime).toTimeString().slice(0,5):"09:00";
+    form.elements.end.value=event?.end?.dateTime?new Date(event.end.dateTime).toTimeString().slice(0,5):"10:00";
+    form.elements.description.value=event?.description||"";
+    form.elements.eventId.value=event?.id||"";
+    $("#calendar-form-title").textContent=event?"Edit calendar event":"New calendar event";
+    form.classList.remove("hidden");form.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function editGoogleEvent(id){const event=googleEvents.find(e=>e.id===id);if(event)showCalendarForm(event);}
+  async function deleteGoogleEvent(id){
+    const event=googleEvents.find(e=>e.id===id);if(!event||!confirm('Delete "'+(event.summary||"this event")+'" from Google Calendar?'))return;
+    try{await googleApi("calendars/primary/events/"+encodeURIComponent(id),"DELETE");googleEvents=googleEvents.filter(e=>e.id!==id);renderCalendar();renderHomeCalendar();toast("Event deleted from Google Calendar.");}
+    catch(error){toast(error.message);}
+  }
+  $("#google-connect").addEventListener("click",connectGoogle);
+  $("#calendar-sync").addEventListener("click",connectGoogle);
+  $("#calendar-prev").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar();if(googleAccessToken)syncGoogleCalendar();});
+  $("#calendar-next").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar();if(googleAccessToken)syncGoogleCalendar();});
+  $("#calendar-today").addEventListener("click",()=>{calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);selectedCalendarDate=localDateKey(new Date());renderCalendar();});
+  $("#calendar-add").addEventListener("click",()=>showCalendarForm());
+  $("#calendar-form-close").addEventListener("click",()=>$("#calendar-event-form").classList.add("hidden"));
+  $("#calendar-form-cancel").addEventListener("click",()=>$("#calendar-event-form").classList.add("hidden"));
+  $("#calendar-event-form").addEventListener("submit",async e=>{
+    e.preventDefault();if(!googleAccessToken){toast("Reconnect Google Calendar first.");return;}
+    const form=e.currentTarget,v=Object.fromEntries(new FormData(form));
+    if(v.end<=v.start){toast("End time must be after start time.");return;}
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
+    const payload={summary:v.summary.trim(),description:v.description,start:{dateTime:new Date(v.date+"T"+v.start).toISOString(),timeZone:tz},end:{dateTime:new Date(v.date+"T"+v.end).toISOString(),timeZone:tz}};
+    try{
+      if(v.eventId)await googleApi("calendars/primary/events/"+encodeURIComponent(v.eventId),"PATCH",payload);
+      else await googleApi("calendars/primary/events","POST",payload);
+      form.classList.add("hidden");selectedCalendarDate=v.date;calendarMonth=new Date(v.date+"T12:00:00");await syncGoogleCalendar();toast(v.eventId?"Google Calendar event updated.":"Event added to Google Calendar.");
+    }catch(error){toast(error.message);}
+  });
+  renderCalendar();renderHomeCalendar();
+
   render();
 })();
