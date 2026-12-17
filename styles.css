@@ -208,3 +208,85 @@ body:not(.dark) .modal-field input,body:not(.dark) .modal-field select,body:not(
 .task-action:hover{color:var(--mint);border-color:var(--mint)}
 @media(max-width:760px){.dashboard-grid{grid-template-columns:1fr}.hero-art{width:43%;opacity:.85}.hero-copy{padding:28px 23px}.stats-grid{gap:9px}.stat-card{padding:14px}.personal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.hero-art{opacity:.45;width:52%}.hero-copy{max-width:85%}.welcome-row h1,.page-heading h1{letter-spacing:-1.8px}.task-actions{gap:3px}.task-action{padding:4px}}
+
+
+/* COHESIVE NEUMORPHIC LAYER — depth is part of the design, not decoration */
+:root{
+ --bg:#111116;--surface:#191920;--surface-2:#202029;--ink:#f2f1ed;--muted:#9998a3;
+ --line:#292933;--green:#a8e6cf;--green-dark:#baf2dc;--green-pale:#20352e;
+ --lav:#282536;--peach:#352923;--radius:20px;
+ --neo-raised:8px 8px 18px #09090d,-7px -7px 18px #20202a;
+ --neo-inset:inset 5px 5px 10px #0c0c11,inset -5px -5px 10px #22222c;
+}
+body{background:var(--bg);color:var(--ink)}
+.sidebar{background:#15151b;box-shadow:7px 0 22px #08080c;border-right:1px solid #22222b}
+.topbar{background:rgba(21,21,27,.94);box-shadow:0 6px 18px #08080c;border-bottom:1px solid #24242d}
+.brand-mark{box-shadow:4px 4px 9px #0b0b10,-4px -4px 9px #25252e;border:0}
+.nav-item{transition:background .2s,box-shadow .2s,color .2s}
+.nav-item.active{background:#1b2824;box-shadow:inset 4px 4px 8px #101015,inset -3px -3px 7px #24332d;color:#b5efd9}
+.upgrade-card{background:#191920;border:0;box-shadow:var(--neo-raised)}
+.icon-button,.date-pill,.round-arrow,.filter-chip,.preset,.cancel-button{
+ background:#191920;border:0;box-shadow:5px 5px 10px #0b0b10,-5px -5px 10px #24242e;color:#d9d8df;
+}
+.icon-button:active,.round-arrow:active,.filter-chip:active,.preset:active,.cancel-button:active{
+ box-shadow:var(--neo-inset);transform:translateY(1px)
+}
+.new-button{background:linear-gradient(145deg,#b4f0d9,#8bd6b9);color:#122019;box-shadow:4px 4px 9px #09090d,-4px -4px 9px #25252f;border:0}
+.new-button:hover{background:linear-gradient(145deg,#c1f7e3,#9ae2c5);box-shadow:2px 2px 5px #09090d,-2px -2px 5px #25252f}
+.hero-card{background:linear-gradient(145deg,#1b1b24,#15151c);border:1px solid #252530;box-shadow:12px 12px 25px #08080c,-8px -8px 22px #20202a}
+.hero-art:before{filter:drop-shadow(0 5px 12px #a8f0d422)}
+.stat-card,.panel,.habit-card,.note-card,.goal-card{
+ background:linear-gradient(145deg,#1b1b23,#17171e);border:1px solid #22222c;
+ box-shadow:var(--neo-raised);border-radius:20px;
+}
+.stat-card{border-right:0}
+.stat-card:after{width:3px;border-radius:4px;box-shadow:0 0 10px color-mix(in srgb,var(--card-accent) 35%,transparent)}
+.stat-icon{box-shadow:var(--neo-inset)!important;border:0}
+.personal-card{background:#17171e;box-shadow:var(--neo-raised)}
+.personal-grid>div{background:#191920;border:0;box-shadow:var(--neo-inset);border-radius:14px}
+.mini-progress,.large-progress,.goal-progress{background:#111116;box-shadow:var(--neo-inset);border:0}
+.mini-progress i,.large-progress i,.goal-progress i{border-radius:99px;background:linear-gradient(90deg,#9b8ce8,#a8e6cf)}
+.check-button,.habit-emoji{
+ background:#191920;border:0;box-shadow:4px 4px 8px #0b0b10,-4px -4px 8px #24242e;
+}
+.check-button:active,.habit-emoji:active{box-shadow:var(--neo-inset)}
+.check-button.checked{background:#20382f;color:#a8e6cf;box-shadow:var(--neo-inset);border:1px solid #355747}
+.habit-encouragement,.timeline-event,.habit-summary{
+ background:#191920;border:0;box-shadow:var(--neo-inset);border-radius:14px;
+}
+.timeline-event{border-left:2px solid #a8e6cf}
+.filter-chip.selected,.preset.active{background:#1d3029;color:#baf2dc;box-shadow:var(--neo-inset);border:1px solid #2a4036}
+.timer-ring{background:radial-gradient(circle,#191920 57%,#111116 58%);border:0;box-shadow:inset 8px 8px 16px #09090d,inset -8px -8px 16px #24242e,0 0 0 8px #15151b,0 0 0 9px #292933}
+.modal{background:#191920;border:1px solid #2b2b35;box-shadow:14px 14px 30px #08080c,-10px -10px 25px #24242e}
+.modal-field input,.modal-field select,.modal-field textarea{
+ background:#14141a;border:0;box-shadow:var(--neo-inset);color:#f2f1ed;border-radius:10px
+}
+.modal-field input:focus,.modal-field textarea:focus,.modal-field select:focus{outline:1px solid #8bd6b9;box-shadow:var(--neo-inset),0 0 0 3px #8bd6b922}
+.task-row,.habit-row{border-color:#292933}
+.task-action{background:#191920;border:0;box-shadow:3px 3px 6px #0b0b10,-3px -3px 6px #24242e}
+.task-action:hover{color:#baf2dc}
+.toast{box-shadow:5px 5px 12px #08080c,-4px -4px 10px #24242e}
+body:not(.dark){
+ --bg:#e7e8e6;--surface:#eceeec;--surface-2:#e3e5e3;--ink:#25282a;--muted:#747b7c;
+ --line:#d5d9d7;--green:#477c69;--green-dark:#315f4e;--green-pale:#dce9e2;
+ --neo-raised:8px 8px 18px #c7cbca,-8px -8px 18px #fff;
+ --neo-inset:inset 5px 5px 10px #c7cbca,inset -5px -5px 10px #fff;
+ background:var(--bg);color:var(--ink)
+}
+body:not(.dark) .sidebar{background:#e5e7e5;box-shadow:7px 0 22px #c6cbca;border-color:#d4d8d6}
+body:not(.dark) .topbar{background:rgba(231,232,230,.94);box-shadow:0 6px 18px #c6cbca;border-color:#d4d8d6}
+body:not(.dark) .stat-card,body:not(.dark) .panel,body:not(.dark) .habit-card,body:not(.dark) .note-card,body:not(.dark) .goal-card,body:not(.dark) .personal-card{
+ background:linear-gradient(145deg,#eff1ef,#e5e7e5);border:0;box-shadow:var(--neo-raised)
+}
+body:not(.dark) .hero-card{background:linear-gradient(145deg,#eef0ee,#e2e5e2);box-shadow:var(--neo-raised);border:0}
+body:not(.dark) .personal-grid>div,body:not(.dark) .timeline-event,body:not(.dark) .habit-summary,body:not(.dark) .habit-encouragement{
+ background:#e8eae8;box-shadow:var(--neo-inset);border:0;color:#343a39
+}
+body:not(.dark) .personal-grid strong,body:not(.dark) .task-title,body:not(.dark) .habit-name,body:not(.dark) .note-card h3,body:not(.dark) .goal-card h3,body:not(.dark) .section-heading h2,body:not(.dark) .panel-heading h3,body:not(.dark) .hero-copy h2{color:#25282a}
+body:not(.dark) .icon-button,body:not(.dark) .date-pill,body:not(.dark) .round-arrow,body:not(.dark) .filter-chip,body:not(.dark) .preset,body:not(.dark) .cancel-button,body:not(.dark) .check-button,body:not(.dark) .habit-emoji{
+ background:#e8eae8;color:#3e4744;box-shadow:var(--neo-raised);border:0
+}
+body:not(.dark) .mini-progress,body:not(.dark) .large-progress,body:not(.dark) .goal-progress,body:not(.dark) .timer-ring{box-shadow:var(--neo-inset);background:#e3e5e3}
+body:not(.dark) .modal{background:#e9ebe9;color:#25282a;box-shadow:var(--neo-raised);border:0}
+body:not(.dark) .modal-field input,body:not(.dark) .modal-field select,body:not(.dark) .modal-field textarea{background:#e3e5e3;color:#25282a;box-shadow:var(--neo-inset);border:0}
+@media(max-width:760px){.sidebar{box-shadow:10px 0 28px #0008}.hero-card{box-shadow:8px 8px 18px #09090d,-5px -5px 14px #20202a}}
