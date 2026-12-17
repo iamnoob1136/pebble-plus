@@ -373,3 +373,19 @@ body,body.dark{background:var(--bg)!important;color:var(--ink)}
  .stats-grid{gap:10px}
  .stat-card{min-height:118px;padding:14px}
 }
+
+
+/* HARD FIX: one coherent dark canvas; no accidental light-mode surfaces */
+html,body{min-height:100%;background:#121318!important;color:#eeeff0!important}
+body,body:not(.dark){--bg:#121318;--surface:#1b1d24;--surface-2:#22252d;--ink:#eeeff0;--muted:#a0a3aa;--line:#292c35;--green:#a8e6cf;--green-dark:#c2f2df;--green-pale:#20332d;--neo-raised:6px 6px 14px #0b0c10,-5px -5px 13px #22242d;--neo-inset:inset 4px 4px 8px #0d0e12,inset -4px -4px 8px #262832;background:#121318!important;color:#eeeff0!important}
+.app-shell,.main-area,.content,#view-home,#view-planner,#view-tasks,#view-habits,#view-focus,#view-notes,#view-goals{background:#121318!important;color:#eeeff0!important}
+.sidebar{background:#17191f!important;color:#eeeff0!important}
+.topbar{background:#17191f!important;color:#eeeff0!important}
+.welcome-row h1,.page-heading h1,.section-heading h2,.panel-heading h3,.hero-copy h2,.stat-number,.task-title,.habit-name,.personal-grid strong{color:#eeeff0!important}
+.subheading,.muted,.task-meta,.stat-foot,.stat-caption,.eyebrow,.breadcrumb{color:#a0a3aa!important}
+.hero-card{background:linear-gradient(145deg,#20232b,#191b22)!important;box-shadow:6px 6px 14px #0b0c10,-5px -5px 13px #22242d!important;border:1px solid #30333d!important}
+.stat-card,.panel,.habit-card,.note-card,.goal-card,.personal-card{background:linear-gradient(145deg,#20222a,#1a1c23)!important;box-shadow:6px 6px 14px #0b0c10,-5px -5px 13px #22242d!important;border:1px solid #2b2e38!important}
+.personal-grid>div,.timeline-event,.habit-summary,.habit-encouragement{background:#1b1d24!important;box-shadow:inset 4px 4px 8px #0d0e12,inset -4px -4px 8px #262832!important;color:#d9dcdf!important}
+.icon-button,.date-pill,.round-arrow,.filter-chip,.preset,.cancel-button,.check-button,.habit-emoji{background:#1b1d24!important;color:#d7d9dd!important;box-shadow:6px 6px 14px #0b0c10,-5px -5px 13px #22242d!important;border:1px solid #2a2d36!important}
+.nav-item.active{background:#1c2924!important;color:#a8e6cf!important;box-shadow:inset 4px 4px 8px #0d0e12,inset -4px -4px 8px #262832!important}
+.hero-copy h2 em,.welcome-row h1 em,.page-heading h1 em{color:#a8e6cf!important}
