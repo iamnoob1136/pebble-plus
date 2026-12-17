@@ -42,3 +42,19 @@ This MVP stores information in the browser on the current device. It does not ye
 ## License
 
 Copyright (c) 2026. Add a license before distributing the code under an open-source license.
+
+## Google Calendar integration
+
+Pebble+ includes an optional browser-based Google Calendar connection.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create or select a project.
+2. Enable **Google Calendar API**.
+3. Configure the OAuth consent screen / Google Auth Platform and add your Google account as a test user while the app is in testing.
+4. Create an OAuth client ID of type **Web application**.
+5. Add this authorised JavaScript origin: `https://iamnoob1136.github.io`.
+6. Open Pebble+ → **Calendar**, paste the OAuth client ID, and choose **Connect Google**.
+7. Approve the Calendar permission request.
+
+The app requests the `calendar.events` scope so it can read, create, edit and delete events in the primary calendar. The OAuth client ID is not a secret; never put a client secret in this public repository. Access tokens are kept in memory and are not written to localStorage. After a page reload, reconnect to obtain a new access token.
+
+Calendar events are fetched when you connect, refresh, or change the displayed month. Edits made in Pebble+ are sent to Google Calendar immediately. Changes made elsewhere in Google Calendar appear the next time you refresh. This static GitHub Pages version does not run background sync while the page is closed; that would require a backend and securely managed refresh tokens.
