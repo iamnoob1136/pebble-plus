@@ -103,7 +103,7 @@
     $("#habit-summary-progress").style.width=(ht?hd/ht*100:0)+"%";
     $("#habit-summary-message").textContent=hd===ht&&ht?"All done for today. Beautifully done.":"Every small step counts.";
     $("#notes-grid").innerHTML=data.notes.map(n=>'<article class="note-card"><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p><small>'+esc(n.date||"")+'</small></article>').join("")||empty("A blank page","Save a thought, reminder or idea.");
-    $("#goals-grid").innerHTML=data.goals.map(g=>'<article class="goal-card"><div class="eyebrow">A THING THAT MATTERS</div><h3>'+esc(g.title)+'</h3><p>'+esc(g.detail||"")+'</p><strong>'+(g.progress==null?"Not tracked yet":Number(g.progress)+"%")+"</strong><div class="goal-progress"><i style="width:'+Math.max(0,Math.min(100,Number(g.progress||0)))+'%"></i></div></article>').join("")||empty("Dream a little","Add a goal to give your next steps direction.");
+    $("#goals-grid").innerHTML=data.goals.map(g=>'<article class="goal-card"><div class="eyebrow">A THING THAT MATTERS</div><h3>'+esc(g.title)+'</h3><p>'+esc(g.detail||"")+'</p><strong>'+(g.progress==null?"Not tracked yet":Number(g.progress)+"%")+'</strong><div class="goal-progress"><i style="width:'+Math.max(0,Math.min(100,Number(g.progress||0)))+'%"></i></div></article>').join("")||empty("Dream a little","Add a goal to give your next steps direction.");
     bindChecks();
   }
   function empty(title,desc){return '<div class="empty-state"><strong>'+title+'</strong>'+desc+'</div>';}
