@@ -58,3 +58,25 @@ Pebble+ includes an optional browser-based Google Calendar connection.
 The app requests the `calendar.events` scope so it can read, create, edit and delete events in the primary calendar. The OAuth client ID is not a secret; never put a client secret in this public repository. Access tokens are kept in memory and are not written to localStorage. After a page reload, reconnect to obtain a new access token.
 
 Calendar events are fetched when you connect, refresh, or change the displayed month. Edits made in Pebble+ are sent to Google Calendar immediately. Changes made elsewhere in Google Calendar appear the next time you refresh. This static GitHub Pages version does not run background sync while the page is closed; that would require a backend and securely managed refresh tokens.
+
+
+## ADHD-friendly Momentum workspace
+
+The optional **Momentum** page adds low-friction supports for executive-function challenges:
+
+- A daily Top 3 instead of another endless list.
+- A brain-dump inbox that can turn captured thoughts into ordinary Pebble+ tasks.
+- A task breakdown area for turning an overwhelming outcome into small next actions.
+- Five-, fifteen- and twenty-five-minute focus starts.
+- A distraction parking lot and a gentle restart prompt.
+- A small dashboard summary of today's three priorities.
+
+Momentum data is stored under its own \`pebble-plus-momentum-v1\` localStorage key. It does not rewrite or migrate the existing Pebble+ task, calendar, habit, notes, goals, Google Calendar, or theme data. It adds no streak penalties or shame-based scores. Like the rest of this static app, this feature is device/browser-local.
+
+The feature design is informed by practical guidance from:
+- [Leicestershire Partnership NHS Trust — ADHD strategies and support](https://www.leicspart.nhs.uk/while-you-wait/adhd/strategies-and-support/)
+- [BMJ Best Practice — ADHD in adults: strategies for managing daily tasks](https://bestpractice.bmj.com/patient-leaflets/en-gb/download/1438269531193/Coping%20strategies%20for%20teenagers%20and%20adults%20with%20ADHD.pdf)
+- [CHADD — Time Management and Using a Day Planner](https://chadd.org/wp-content/uploads/2018/05/Time-Management-and-Using-a-Day-Planner.pdf)
+- [NICE guideline NG87 — ADHD: diagnosis and management](https://www.nice.org.uk/guidance/ng87)
+
+These are optional self-management supports, not a diagnostic or treatment tool.
