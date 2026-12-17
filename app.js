@@ -74,7 +74,7 @@
     $$(".content").forEach(x=>x.classList.add("hidden"));
     $("#view-"+view).classList.remove("hidden");
     $$(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
-    $("#crumb-current").textContent=({home:"Overview",planner:"My day",calendar:"Calendar",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
+    $("#crumb-current").textContent=({home:"Overview",planner:"My day",calendar:"Calendar",momentum:"Momentum",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
     $("#sidebar").classList.remove("open"); render();
   }
   $$("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
@@ -111,6 +111,7 @@
     $("#notes-grid").innerHTML=data.notes.map(n=>'<article class="note-card"><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p><small>'+esc(n.date||"")+'</small></article>').join("")||empty("A blank page","Save a thought, reminder or idea.");
     $("#goals-grid").innerHTML=data.goals.map(g=>'<article class="goal-card"><div class="eyebrow">A THING THAT MATTERS</div><h3>'+esc(g.title)+'</h3><p>'+esc(g.detail||"")+'</p><strong>'+(g.progress==null?"Not tracked yet":Number(g.progress)+"%")+'</strong><div class="goal-progress"><i style="width:'+Math.max(0,Math.min(100,Number(g.progress||0)))+'%"></i></div></article>').join("")||empty("Dream a little","Add a goal to give your next steps direction.");
     bindChecks();
+    renderMomentum();
   }
   function empty(title,desc){return '<div class="empty-state"><strong>'+title+'</strong>'+desc+'</div>';}
   function taskHTML(t){return '<div class="task-row"><button class="check-button '+(t.done?"checked":"")+'" data-task="'+t.id+'" aria-label="Toggle task">'+(t.done?"✓":"")+'</button><span class="task-title '+(t.done?"completed":"")+'">'+esc(t.title)+'</span><span class="task-meta">'+esc(t.time||"")+'</span><i class="priority-dot '+esc(t.priority||"medium")+'"></i><span class="task-actions"><button class="task-action" data-edit-task="'+t.id+'" aria-label="Edit task">Edit</button><button class="task-action" data-delete-task="'+t.id+'" aria-label="Delete task">×</button></span></div>';}
@@ -274,6 +275,52 @@
     }catch(error){toast(error.message);}
   });
   renderCalendar();renderHomeCalendar();
+
+
+  // ADHD-friendly Momentum tools use their own localStorage key, leaving existing Pebble+ data untouched.
+  const momentumStoreKey="pebble-plus-momentum-v1";
+  let momentumData={top3:["","",""],brainDump:[],distractions:[],breakdownTitle:"",steps:[]};
+  try{momentumData={...momentumData,...JSON.parse(localStorage.getItem(momentumStoreKey)||"{}")};}catch{}
+  const saveMomentum=()=>localStorage.setItem(momentumStoreKey,JSON.stringify(momentumData));
+  let momentumSeconds=300,momentumTimer=null,momentumPreset=5;
+  const momentumClock=$("#momentum-clock");
+  function fmtMomentumTime(seconds){return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
+  function renderMomentum(){
+    if(!$("#momentum-top-1"))return;
+    momentumData.top3.forEach((v,i)=>$("#momentum-top-"+(i+1)).value=v||"");
+    $("#momentum-dump-list").innerHTML=momentumData.brainDump.map((v,i)=>'<div class="momentum-list-row"><span>'+esc(v)+'</span><div><button class="task-action" data-dump-task="'+i+'">Make task</button><button class="task-action" data-dump-delete="'+i+'">×</button></div></div>').join("")||'<p class="momentum-empty">Nothing to capture right now.</p>';
+    $("#momentum-dump-list").querySelectorAll("[data-dump-task]").forEach(b=>b.onclick=()=>{const item=momentumData.brainDump[Number(b.dataset.dumpTask)];if(!item)return;data.tasks.unshift({id:nextId(data.tasks),title:item,priority:"medium",time:"",done:false});momentumData.brainDump.splice(Number(b.dataset.dumpTask),1);persist();saveMomentum();renderMomentum();render();toast("Moved into your task list.");});
+    $("#momentum-dump-list").querySelectorAll("[data-dump-delete]").forEach(b=>b.onclick=()=>{momentumData.brainDump.splice(Number(b.dataset.dumpDelete),1);saveMomentum();renderMomentum();});
+    $("#momentum-distraction-list").innerHTML=momentumData.distractions.map((v,i)=>'<div class="momentum-list-row"><span>'+esc(v)+'</span><button class="task-action" data-distraction-delete="'+i+'">Done ×</button></div>').join("")||'<p class="momentum-empty">Your mind can leave this empty.</p>';
+    $("#momentum-distraction-list").querySelectorAll("[data-distraction-delete]").forEach(b=>b.onclick=()=>{momentumData.distractions.splice(Number(b.dataset.distractionDelete),1);saveMomentum();renderMomentum();});
+    $("#momentum-break-input").value=momentumData.breakdownTitle||"";
+    $("#momentum-break-workspace").innerHTML=momentumData.breakdownTitle?'<strong class="momentum-break-title">'+esc(momentumData.breakdownTitle)+'</strong><form id="momentum-step-form" class="momentum-inline-form"><input id="momentum-step-input" maxlength="140" placeholder="What's the very next action?" required><button class="new-button" type="submit">Add step</button></form><div class="momentum-steps">'+momentumData.steps.map((s,i)=>'<label class="momentum-step '+(s.done?"is-done":"")+'"><input type="checkbox" data-step="'+i+'" '+(s.done?"checked":"")+'><span>'+esc(s.text)+'</span><button type="button" class="task-action" data-step-task="'+i+'">Make task</button></label>').join("")+'</div>':'<p class="muted">Start with the outcome. Then add the very next physical action.</p>';
+    $("#momentum-break-workspace").querySelector("#momentum-step-form")?.addEventListener("submit",e=>{e.preventDefault();const input=$("#momentum-step-input");if(!input.value.trim())return;momentumData.steps.push({text:input.value.trim(),done:false});saveMomentum();renderMomentum();});
+    $("#momentum-break-workspace").querySelectorAll("[data-step]").forEach(b=>b.onchange=()=>{momentumData.steps[Number(b.dataset.step)].done=b.checked;saveMomentum();renderMomentum();});
+    $("#momentum-break-workspace").querySelectorAll("[data-step-task]").forEach(b=>b.onclick=()=>{const s=momentumData.steps[Number(b.dataset.step)];if(!s)return;data.tasks.unshift({id:nextId(data.tasks),title:s.text,priority:"medium",time:"",done:false});persist();s.done=true;saveMomentum();renderMomentum();render();toast("Next action added to Tasks.");});
+    const home=$("#momentum-home-list");
+    if(home)home.innerHTML=momentumData.top3.some(v=>v.trim())?momentumData.top3.map((v,i)=>v.trim()?'<div class="momentum-home-item"><span>'+(i+1)+'</span>'+esc(v)+'</div>':'').join(""):'<p class="muted">Choose up to three priorities, not twenty.</p>';
+    if(momentumClock)momentumClock.textContent=fmtMomentumTime(momentumSeconds);
+  }
+  $("#momentum-save-top").addEventListener("click",()=>{momentumData.top3=[1,2,3].map(i=>$("#momentum-top-"+i).value.trim());saveMomentum();$("#momentum-top-status").textContent="Saved. That's enough to focus on for now.";renderMomentum();});
+  $("#momentum-dump-form").addEventListener("submit",e=>{e.preventDefault();const input=$("#momentum-dump-input"),value=input.value.trim();if(!value)return;momentumData.brainDump.unshift(value);input.value="";saveMomentum();renderMomentum();});
+  $("#momentum-break-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#momentum-break-input").value.trim();if(!title)return;momentumData.breakdownTitle=title;momentumData.steps=[];saveMomentum();renderMomentum();});
+  $("#momentum-distraction-form").addEventListener("submit",e=>{e.preventDefault();const input=$("#momentum-distraction-input"),value=input.value.trim();if(!value)return;momentumData.distractions.unshift(value);input.value="";saveMomentum();renderMomentum();});
+  function stopMomentumTimer(){if(momentumTimer){clearInterval(momentumTimer);momentumTimer=null;}}
+  function updateMomentumTimer(){momentumClock.textContent=fmtMomentumTime(momentumSeconds);}
+  function startMomentumTimer(){
+    if(momentumTimer){stopMomentumTimer();$("#momentum-timer-start").textContent="Resume";$("#momentum-timer-status").textContent="Paused. Pick it up when you're ready.";$("#momentum-timer-pause").disabled=true;return;}
+    $("#momentum-timer-start").textContent="Pause";
+    $("#momentum-timer-pause").disabled=false;
+    $("#momentum-timer-status").textContent="One thing at a time. You're underway.";
+    momentumTimer=setInterval(()=>{momentumSeconds=Math.max(0,momentumSeconds-1);updateMomentumTimer();if(momentumSeconds===0){stopMomentumTimer();$("#momentum-timer-start").textContent="Start again";$("#momentum-timer-pause").disabled=true;$("#momentum-timer-status").textContent="You showed up. That's a win.";toast("Momentum block complete. Take a short break if you need one.");}},1000);
+  }
+  $("#momentum-timer-start").addEventListener("click",startMomentumTimer);
+  $("#momentum-timer-pause").addEventListener("click",()=>{if(!momentumTimer)return;stopMomentumTimer();$("#momentum-timer-start").textContent="Resume";$("#momentum-timer-pause").disabled=true;$("#momentum-timer-status").textContent="Paused. No rush.";});
+  $("#momentum-timer-reset").addEventListener("click",()=>{stopMomentumTimer();momentumSeconds=momentumPreset*60;updateMomentumTimer();$("#momentum-timer-start").textContent="Start "+momentumPreset+" minutes";$("#momentum-timer-pause").disabled=true;$("#momentum-timer-status").textContent="Ready when you are.";});
+  $(".momentum-timer-presets button").forEach(b=>b.addEventListener("click",()=>{stopMomentumTimer();momentumPreset=Number(b.dataset.momentumMinutes);momentumSeconds=momentumPreset*60;updateMomentumTimer();$("#momentum-timer-start").textContent="Start "+momentumPreset+" minutes";$("#momentum-timer-pause").disabled=true;$("#momentum-timer-status").textContent="A fresh little block."; }));
+  $("#momentum-restart-add").addEventListener("click",()=>{const input=$("#momentum-restart-input"),value=input.value.trim();if(!value){input.focus();toast("Write just one tiny next action.");return;}data.tasks.unshift({id:nextId(data.tasks),title:value,priority:"medium",time:"",done:false});persist();input.value="";render();toast("A fresh start. Your next step is in Tasks.");});
+  renderMomentum();
 
   render();
 })();
