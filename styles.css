@@ -192,3 +192,33 @@ body.dark .toast{background:#a8e6cf;color:#17211f}
 .home-calendar-event span,.home-calendar-event small{color:var(--muted)}.home-calendar-event strong{color:var(--ink);overflow:hidden;text-overflow:ellipsis}.google-timeline-event{border-left:3px solid var(--cyan)}
 body.dark .calendar-day.selected{background:#263c35;color:#baf2dc}body.dark .calendar-day-dot{background:#263c35;color:#baf2dc}
 @media(max-width:900px){.calendar-layout{grid-template-columns:1fr}}@media(max-width:560px){.calendar-month-panel,.calendar-agenda-panel{padding:13px}.calendar-day{min-height:48px;padding:7px 2px;font-size:12px}.calendar-form-grid{grid-template-columns:1fr}.calendar-description-field{grid-column:auto}.calendar-connect-controls .new-button{width:100%}.home-calendar-event{grid-template-columns:55px minmax(0,1fr) 65px}}
+
+/* Momentum tools: intentionally calm, low-friction and theme-aware */
+.momentum-welcome{display:flex;align-items:center;justify-content:space-between;padding:22px 25px;margin-bottom:18px;background:var(--surface-2)}
+.momentum-welcome h3{margin:0;color:var(--ink);font:500 22px "Playfair Display"}.momentum-welcome p{margin:7px 0 0;color:var(--muted);font-size:12px;max-width:560px;line-height:1.6}
+.momentum-welcome-mark{font-size:48px;color:var(--green);padding:0 15px}
+.momentum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.momentum-card{padding:20px;min-width:0}
+.momentum-card h3,.momentum-home-card h3{font:500 20px "Playfair Display";margin:0;color:var(--ink)}.momentum-card>.muted{font-size:11px;line-height:1.6;margin:9px 0 15px}
+.momentum-count,.momentum-icon{width:34px;height:34px;border-radius:11px;background:var(--green-pale);color:var(--green-dark);display:grid;place-items:center;font-weight:700}
+.top-three-fields{display:grid;gap:11px;margin-bottom:14px}.top-three-fields label,.momentum-restart-label{display:grid;gap:6px;color:var(--muted);font-size:11px}
+.top-three-fields input,.momentum-restart-label input,.momentum-inline-form input{width:100%;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;outline-offset:2px}
+.momentum-inline-form{display:flex;gap:8px;align-items:center}.momentum-inline-form input{flex:1}.momentum-inline-form .new-button{white-space:nowrap}
+.momentum-feedback{font-size:11px;color:var(--green-dark);min-height:17px;margin-top:8px}
+.momentum-list{display:grid;gap:7px;margin-top:13px}.momentum-list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font-size:11px;overflow-wrap:anywhere}
+.momentum-list-row>span{min-width:0}.momentum-list-row>div{display:flex;gap:7px;flex-shrink:0}.momentum-empty{font-size:11px;color:var(--muted);padding:6px 0}
+.momentum-break-title{display:block;color:var(--ink);font-size:13px;margin:8px 0 12px}.momentum-steps{display:grid;gap:8px;margin-top:12px}
+.momentum-step{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:11px;color:var(--ink)}
+.momentum-step input{accent-color:var(--green)}.momentum-step span{flex:1}.momentum-step.is-done span{text-decoration:line-through;color:var(--muted)}
+.momentum-focus-card{text-align:center}.momentum-focus-card .panel-heading{text-align:left}.momentum-focus-card>p{text-align:left}
+.momentum-clock{font:500 48px "Space Grotesk",sans-serif;letter-spacing:-2px;color:var(--ink);margin:18px 0 2px;font-variant-numeric:tabular-nums}
+.momentum-timer-status{font-size:11px;color:var(--muted);min-height:18px}.momentum-timer-actions{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+.momentum-timer-actions button:disabled{opacity:.45;cursor:not-allowed}.momentum-timer-presets{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.momentum-timer-presets button{border:1px solid var(--line);background:var(--surface-2);color:var(--muted);border-radius:20px;padding:7px 11px;font-size:10px}
+.momentum-timer-presets button:hover{border-color:var(--green);color:var(--green-dark)}
+.momentum-restart-label{margin:14px 0}.momentum-note{color:var(--muted);font-size:11px;text-align:center;margin:18px 0}
+.momentum-home-card{padding:18px 20px;margin:0 0 22px}.momentum-home-list{display:grid;gap:8px;margin-top:12px}
+.momentum-home-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);font-size:12px}
+.momentum-home-item span{width:22px;height:22px;border-radius:7px;background:var(--green-pale);color:var(--green-dark);display:grid;place-items:center;font-size:10px;font-weight:700;flex-shrink:0}
+body.dark .momentum-welcome{background:#25252d}body.dark .momentum-count,body.dark .momentum-icon,body.dark .momentum-home-item span{background:#243b35;color:#b9f0df}
+body.dark .momentum-timer-presets button{background:#202027;color:#c1bec8;border-color:#363640}
+@media(max-width:760px){.momentum-grid{grid-template-columns:1fr}.momentum-welcome{padding:18px}.momentum-welcome-mark{font-size:35px;padding:0 4px}.momentum-inline-form{align-items:stretch}.momentum-inline-form .new-button{padding-inline:11px}}
