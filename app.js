@@ -3,26 +3,40 @@
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
   const todayKey = new Date().toLocaleDateString('en-CA');
   const seed = {
+    profile:{role:"Medical intern",examGoal:"INI-CET · May 2027",studyTarget:"4–5 hours on study days",primarySubject:"Microbiology",otherFocus:"Preclinical and paraclinical revision",fitness:"Badminton and home workouts",weeklyReset:"Sunday · 8:30 AM wake-up target"},
     tasks:[
-      {id:1,title:"Plan the week ahead",priority:"medium",time:"09:00",done:false},
-      {id:2,title:"Make time for a little reading",priority:"low",time:"12:30",done:false},
-      {id:3,title:"Take a proper lunch break",priority:"high",time:"13:30",done:false},
-      {id:4,title:"Tidy up your workspace",priority:"low",time:"17:00",done:true}
+      {id:1,title:"Microbiology — focused study block",priority:"high",time:"",done:false},
+      {id:2,title:"Microbiology — active recall and revision",priority:"high",time:"",done:false},
+      {id:3,title:"Practice INI-CET / NEET PG MCQs",priority:"high",time:"",done:false},
+      {id:4,title:"Revise one preclinical or paraclinical weak area",priority:"medium",time:"",done:false},
+      {id:5,title:"Internship — note one clinical learning point",priority:"medium",time:"",done:false},
+      {id:6,title:"Movement — badminton or a home workout",priority:"medium",time:"",done:false},
+      {id:7,title:"Plan tomorrow and leave room to unwind",priority:"low",time:"",done:false}
     ],
     habits:[
-      {id:1,name:"Drink enough water",emoji:"💧",done:false},
-      {id:2,name:"Move your body",emoji:"🌿",done:false},
-      {id:3,name:"Read for 20 minutes",emoji:"📖",done:false},
-      {id:4,name:"A little quiet time",emoji:"☁️",done:true}
+      {id:1,name:"Microbiology study / active recall",emoji:"🦠",done:false},
+      {id:2,name:"MCQ practice",emoji:"📝",done:false},
+      {id:3,name:"Record one clinical learning point",emoji:"🩺",done:false},
+      {id:4,name:"Move — badminton or home workout",emoji:"🏸",done:false},
+      {id:5,name:"Intentional downtime; limit scrolling",emoji:"🌿",done:false}
     ],
     events:[
-      {id:1,time:"09:00",title:"A fresh start",detail:"Ease into the day"},
-      {id:2,time:"11:00",title:"Focused work",detail:"One important thing at a time"},
-      {id:3,time:"13:00",title:"Lunch & reset",detail:"Step away from your screen"},
-      {id:4,time:"16:00",title:"A little movement",detail:"Make space to recharge"}
+      {id:1,time:"Flexible",title:"Internship / clinical learning",detail:"Fit around the current hospital posting and duty roster."},
+      {id:2,time:"Flexible",title:"Microbiology deep-work block",detail:"Primary INI-CET subject; focused study and active recall."},
+      {id:3,time:"Flexible",title:"MCQs and weak-subject revision",detail:"Practice questions, then revise preclinical or paraclinical gaps."},
+      {id:4,time:"Flexible",title:"Badminton or home workout",detail:"Choose based on energy and the day's duty."},
+      {id:5,time:"Flexible",title:"Personal time and wind-down",detail:"Social time, rest and a short plan for tomorrow."}
     ],
-    notes:[{id:1,title:"A thought to keep",body:"Progress doesn't need to be loud. Showing up is enough.",date:todayKey}],
-    goals:[{id:1,title:"Make more room for myself",detail:"Build routines that feel sustainable.",progress:25}]
+    notes:[
+      {id:1,title:"My current priorities",body:"1. INI-CET May 2027 preparation.\n2. Microbiology first; strengthen preclinical and paraclinical subjects.\n3. Learn actively during internship.\n4. Stay consistent with badminton / home workouts.\n5. Build discipline without giving up social life and proper relaxation.\n\nKeep the plan flexible around the actual duty roster. Sunday wake-up target: 8:30 AM.",date:todayKey},
+      {id:2,title:"Weekly reset",body:"Review Microbiology progress, plan study blocks, organise internship learning, schedule movement and make space for personal life. Prefer the room for difficult new topics; use a park for revision or active recall when helpful.",date:todayKey}
+    ],
+    goals:[
+      {id:1,title:"Prepare for INI-CET · May 2027",detail:"Build consistent coverage, active recall and MCQ practice. Microbiology is the current primary subject.",progress:0},
+      {id:2,title:"Become more confident during internship",detail:"Turn postings into regular clinical learning and concise notes.",progress:0},
+      {id:3,title:"Build a sustainable fitness routine",detail:"Keep badminton and home workouts consistent without crowding out study or recovery.",progress:0},
+      {id:4,title:"Create a more intentional routine",detail:"Reduce unplanned scrolling while protecting social time and relaxation.",progress:0}
+    ]
   };
   function load(){
     try {
