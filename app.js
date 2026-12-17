@@ -42,7 +42,23 @@
     try {
       const saved = JSON.parse(localStorage.getItem("pebble-plus-data") || "null");
       if (!saved) return structuredClone(seed);
-      return {...structuredClone(seed),...saved};
+      const merged = {...structuredClone(seed),...saved};
+      if (!localStorage.getItem("pebble-plus-personalized-v1")) {
+        const hasDemo = (saved.tasks || []).some(t => t.title === "Plan the week ahead");
+        if (hasDemo) {
+          ["tasks","habits","events","notes","goals"].forEach(k => merged[k] = structuredClone(seed[k]));
+        } else {
+          ["tasks","habits","events","notes","goals"].forEach(k => {
+            const existing = saved[k] || [];
+            const offset = Math.max(0,...existing.map(x => Number(x.id)||0));
+            merged[k] = [...structuredClone(seed[k]).map((x,i)=>({...x,id:offset+i+1})),...existing];
+          });
+        }
+        merged.profile = structuredClone(seed.profile);
+        localStorage.setItem("pebble-plus-personalized-v1","1");
+        localStorage.setItem("pebble-plus-data",JSON.stringify(merged));
+      }
+      return merged;
     } catch { return structuredClone(seed); }
   }
   let data=load(), activeView="home", taskFilter="all", focusMinutes=25, remaining=1500, timer=null, focusTotal=Number(localStorage.getItem("pebble-plus-focus")||0);
