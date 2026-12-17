@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f7f2" />
+  <meta name="description" content="A thoughtful workspace for your day, habits and goals." />
+  <title>Pebble+ — Your life, in a gentler rhythm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Pebble home">
+        <span class="brand-mark">p<span>+</span></span>
+        <span class="brand-name">pebble<span>+</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Overview</button>
+        <button class="nav-item" data-view="planner"><span class="nav-icon">▦</span>My day</button>
+        <button class="nav-item" data-view="tasks"><span class="nav-icon">☷</span>Tasks <span class="nav-count" id="task-count">0</span></button>
+        <button class="nav-item" data-view="habits"><span class="nav-icon">✳</span>Habits</button>
+        <button class="nav-item" data-view="focus"><span class="nav-icon">◷</span>Focus</button>
+      </nav>
+      <div class="workspace-label second-label">YOUR LIFE</div>
+      <nav class="main-nav" aria-label="Life navigation">
+        <button class="nav-item" data-view="notes"><span class="nav-icon">▤</span>Notes</button>
+        <button class="nav-item" data-view="goals"><span class="nav-icon">↗</span>Goals</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="upgrade-card">
+          <div class="upgrade-spark">✦</div>
+          <strong>A little more clarity.</strong>
+          <p>Your personal space to plan, grow and make room for what matters.</p>
+        </div>
+        <button class="profile-button" id="profile-button">
+          <span class="avatar">A</span><span><strong>My space</strong><small>Personal workspace</small></span><span class="more">···</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="mobile-menu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb">My workspace <span>/</span> <strong id="crumb-current">Overview</strong></div>
+        <div class="top-actions">
+          <button class="icon-button search-button" id="search-open" aria-label="Search">⌕</button>
+          <button class="icon-button" id="theme-toggle" aria-label="Toggle dark mode">☼</button>
+          <button class="new-button" id="quick-add"><span>＋</span> Quick add</button>
+        </div>
+      </header>
+
+      <section class="content" id="view-home">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow" id="today-label">YOUR PERSONAL SPACE</div>
+            <h1>Make today <em>count.</em></h1>
+            <p class="subheading">A little progress, thoughtfully made.</p>
+          </div>
+          <div class="date-pill"><span class="date-dot"></span><span id="today-date"></span></div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="hero-kicker"><span>✦</span> A MOMENT FOR YOU</div>
+            <h2>Find your rhythm.<br><em>One thing at a time.</em></h2>
+            <p>You don't have to do it all. Just begin with what matters most.</p>
+            <button class="text-button" data-go="planner">See your day <span>↗</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
+            <div class="tiny-star star-one">✳</div><div class="tiny-star star-two">✦</div>
+            <div class="art-note">take it<br>slowly.</div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><div class="eyebrow">THE BIG PICTURE</div><h2>Your day at a glance</h2></div>
+          <button class="subtle-button" data-go="planner">Open planner <span>↗</span></button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon lavender">☷</span><span class="stat-caption">TASKS</span></div>
+            <div class="stat-number" id="stat-tasks">0<span> / 0</span></div>
+            <div class="stat-foot"><span id="task-progress-text">A fresh start</span><div class="mini-progress"><i id="task-progress"></i></div></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon sage">✳</span><span class="stat-caption">HABITS</span></div>
+            <div class="stat-number" id="stat-habits">0<span> / 0</span></div>
+            <div class="stat-foot"><span id="habit-progress-text">Small steps add up</span><div class="mini-progress green"><i id="habit-progress"></i></div></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon peach">◷</span><span class="stat-caption">FOCUS TIME</span></div>
+            <div class="stat-number" id="stat-focus">0<span> min</span></div>
+            <div class="stat-foot"><span>Time spent with intention</span><span class="stat-spark">↗</span></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel tasks-panel">
+            <div class="panel-heading"><div><div class="eyebrow">KEEP IT MOVING</div><h3>Today's priorities</h3></div><button class="round-arrow" data-go="tasks">↗</button></div>
+            <div id="home-task-list" class="home-task-list"></div>
+            <button class="add-inline" id="add-task-inline">＋ Add a task</button>
+          </article>
+          <article class="panel habits-panel">
+            <div class="panel-heading"><div><div class="eyebrow">SHOW UP FOR YOURSELF</div><h3>Daily habits</h3></div><button class="round-arrow" data-go="habits">↗</button></div>
+            <div id="home-habit-list" class="home-habit-list"></div>
+            <div class="habit-encouragement"><span>✿</span> Consistency over perfection.</div>
+          </article>
+        </div>
+        <div class="footer-note">Made for a life that feels like yours <span>✳</span></div>
+      </section>
+
+      <section class="content hidden" id="view-planner">
+        <div class="page-heading"><div><div class="eyebrow">MAKE ROOM FOR WHAT MATTERS</div><h1>Your <em>day.</em></h1><p class="subheading">A gentle plan is better than a perfect one.</p></div><button class="new-button" id="planner-add">＋ Add event</button></div>
+        <div class="panel planner-panel"><div class="planner-date-row"><div><strong id="planner-date"></strong><span class="muted">Your daily timeline</span></div><span class="today-tag">TODAY</span></div><div id="timeline" class="timeline"></div></div>
+      </section>
+
+      <section class="content hidden" id="view-tasks">
+        <div class="page-heading"><div><div class="eyebrow">ONE STEP AT A TIME</div><h1>Your <em>tasks.</em></h1><p class="subheading">Get it out of your head and into your day.</p></div><button class="new-button" id="tasks-add">＋ New task</button></div>
+        <div class="filter-row"><button class="filter-chip selected" data-filter="all">All tasks</button><button class="filter-chip" data-filter="open">To do</button><button class="filter-chip" data-filter="done">Completed</button></div>
+        <div class="panel full-list" id="all-task-list"></div>
+      </section>
+
+      <section class="content hidden" id="view-habits">
+        <div class="page-heading"><div><div class="eyebrow">LITTLE THINGS, OFTEN</div><h1>Build your <em>rhythm.</em></h1><p class="subheading">The person you become is built in the everyday.</p></div><button class="new-button" id="habit-add">＋ New habit</button></div>
+        <div class="habit-summary"><div><span class="eyebrow">TODAY'S PROGRESS</span><strong id="habit-summary-count">0 of 0</strong></div><div class="large-progress"><i id="habit-summary-progress"></i></div><span class="muted" id="habit-summary-message">Every small step counts.</span></div>
+        <div class="habit-cards" id="habit-cards"></div>
+      </section>
+
+      <section class="content hidden" id="view-focus">
+        <div class="page-heading centered-heading"><div><div class="eyebrow">A LITTLE SPACE TO THINK</div><h1>Find your <em>focus.</em></h1><p class="subheading">One thing. Your full attention.</p></div></div>
+        <div class="focus-wrap panel"><div class="focus-label">FOCUS SESSION</div><div class="timer-ring"><div class="timer-inner"><span id="timer-display">25:00</span><small id="timer-state">READY WHEN YOU ARE</small></div></div><div class="timer-presets"><button class="preset active" data-minutes="25">25 min</button><button class="preset" data-minutes="45">45 min</button><button class="preset" data-minutes="60">60 min</button></div><div class="timer-controls"><button class="new-button" id="timer-start">Start focus</button><button class="reset-button" id="timer-reset">↺ Reset</button></div><p class="muted">Take a breath. You've got this.</p></div>
+      </section>
+
+      <section class="content hidden" id="view-notes">
+        <div class="page-heading"><div><div class="eyebrow">THOUGHTS LIVE HERE</div><h1>A place for <em>ideas.</em></h1><p class="subheading">Catch a thought before it drifts away.</p></div><button class="new-button" id="note-add">＋ New note</button></div>
+        <div class="notes-grid" id="notes-grid"></div>
+      </section>
+
+      <section class="content hidden" id="view-goals">
+        <div class="page-heading"><div><div class="eyebrow">LOOK A LITTLE FURTHER</div><h1>Keep your <em>why.</em></h1><p class="subheading">Big things begin with small, deliberate steps.</p></div><button class="new-button" id="goal-add">＋ New goal</button></div>
+        <div class="goals-grid" id="goals-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">A FRESH START</div><h2 id="modal-title">Add something</h2></div><button class="icon-button" id="modal-close" aria-label="Close">×</button></div><form id="modal-form"><div id="modal-fields"></div><div class="modal-actions"><button type="button" class="cancel-button" id="modal-cancel">Cancel</button><button class="new-button" type="submit" id="modal-submit">Save</button></div></form></div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
