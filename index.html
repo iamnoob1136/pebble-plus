@@ -26,6 +26,7 @@
         <button class="nav-item" data-view="tasks"><span class="nav-icon">☷</span>Tasks <span class="nav-count" id="task-count">0</span></button>
         <button class="nav-item" data-view="habits"><span class="nav-icon">✳</span>Habits</button>
         <button class="nav-item" data-view="focus"><span class="nav-icon">◷</span>Focus</button>
+        <button class="nav-item" data-view="momentum"><span class="nav-icon">✦</span>Momentum</button>
       </nav>
       <div class="workspace-label second-label">YOUR LIFE</div>
       <nav class="main-nav" aria-label="Life navigation">
@@ -102,6 +103,7 @@
           </article>
         </div>
 
+        <article class="panel momentum-home-card" id="momentum-home-card"><div class="panel-heading"><div><div class="eyebrow">A SMALLER PLAN</div><h3>Today's Top 3</h3></div><button class="subtle-button" data-go="momentum">Open Momentum ↗</button></div><div id="momentum-home-list" class="momentum-home-list"></div></article>
         <article class="panel personal-card">
           <div class="panel-heading"><div><div class="eyebrow">YOUR CURRENT SEASON</div><h3>What matters right now</h3></div><span class="today-tag">PERSONAL PLAN</span></div>
           <div class="personal-grid">
@@ -135,6 +137,54 @@
         <div class="panel planner-panel"><div class="planner-date-row"><div><strong id="planner-date"></strong><span class="muted">Your daily timeline</span></div><span class="today-tag">TODAY</span></div><div id="timeline" class="timeline"></div></div>
       </section>
 
+
+
+      <section class="content hidden" id="view-momentum">
+        <div class="page-heading"><div><div class="eyebrow">A FRIENDLIER WAY TO GET THINGS DONE</div><h1>Find your <em>momentum.</em></h1><p class="subheading">Less pressure. Smaller steps. A way back in when you drift.</p></div><span class="today-tag">ADHD-FRIENDLY TOOLS</span></div>
+        <div class="momentum-welcome panel"><div><div class="eyebrow">START WHERE YOU ARE</div><h3>You don't need to fix the whole day.</h3><p>Pick one next step. Five minutes counts. You can change the plan whenever real life happens.</p></div><div class="momentum-welcome-mark">✳</div></div>
+        <div class="momentum-grid">
+          <article class="panel momentum-card momentum-top-three">
+            <div class="panel-heading"><div><div class="eyebrow">JUST THREE THINGS</div><h3>Today's Top 3</h3></div><span class="momentum-count">3</span></div>
+            <p class="muted">Choose three realistic priorities. Not your entire life admin list.</p>
+            <div class="top-three-fields"><label>1 · Most important<input id="momentum-top-1" maxlength="120" placeholder="The one thing that matters most"></label><label>2 · If there's room<input id="momentum-top-2" maxlength="120" placeholder="A useful second step"></label><label>3 · A small win<input id="momentum-top-3" maxlength="120" placeholder="Something achievable"></label></div>
+            <button class="new-button" id="momentum-save-top">Save today's three</button>
+            <div id="momentum-top-status" class="momentum-feedback" aria-live="polite"></div>
+          </article>
+          <article class="panel momentum-card">
+            <div class="panel-heading"><div><div class="eyebrow">GET IT OUT OF YOUR HEAD</div><h3>Brain dump</h3></div><span class="momentum-icon">↧</span></div>
+            <p class="muted">Capture it now. Decide what to do with it later.</p>
+            <form id="momentum-dump-form" class="momentum-inline-form"><input id="momentum-dump-input" maxlength="180" placeholder="Anything on your mind…" required><button class="new-button" type="submit">Capture</button></form>
+            <div id="momentum-dump-list" class="momentum-list"></div>
+          </article>
+          <article class="panel momentum-card">
+            <div class="panel-heading"><div><div class="eyebrow">MAKE IT SMALLER</div><h3>Task un-sticker</h3></div><span class="momentum-icon">↳</span></div>
+            <p class="muted">Turn a task that feels too big into visible next actions.</p>
+            <form id="momentum-break-form" class="momentum-inline-form"><input id="momentum-break-input" maxlength="140" placeholder="What feels overwhelming?" required><button class="new-button" type="submit">Break it down</button></form>
+            <div id="momentum-break-workspace" class="momentum-break-workspace"><p class="muted">Start with the outcome. Then add the very next physical action.</p></div>
+          </article>
+          <article class="panel momentum-card momentum-focus-card">
+            <div class="panel-heading"><div><div class="eyebrow">THE FIVE-MINUTE START</div><h3>Just begin</h3></div><span class="momentum-icon">◷</span></div>
+            <p class="muted">You only have to commit to starting. Stopping after five minutes is allowed.</p>
+            <div class="momentum-clock" id="momentum-clock">05:00</div>
+            <div class="momentum-timer-status" id="momentum-timer-status">Ready when you are.</div>
+            <div class="momentum-timer-actions"><button class="new-button" id="momentum-timer-start">Start 5 minutes</button><button class="cancel-button" id="momentum-timer-pause" disabled>Pause</button><button class="task-action" id="momentum-timer-reset">Reset</button></div>
+            <div class="momentum-timer-presets"><button data-momentum-minutes="5">5 min start</button><button data-momentum-minutes="15">15 min sprint</button><button data-momentum-minutes="25">25 min focus</button></div>
+          </article>
+          <article class="panel momentum-card">
+            <div class="panel-heading"><div><div class="eyebrow">NOT NOW, NOT FORGOTTEN</div><h3>Distraction parking lot</h3></div><span class="momentum-icon">＋</span></div>
+            <p class="muted">Write down the thought without following it. Return after your current block.</p>
+            <form id="momentum-distraction-form" class="momentum-inline-form"><input id="momentum-distraction-input" maxlength="160" placeholder="Remember to look up / do / message…"><button class="new-button" type="submit">Park it</button></form>
+            <div id="momentum-distraction-list" class="momentum-list"></div>
+          </article>
+          <article class="panel momentum-card momentum-reset-card">
+            <div class="panel-heading"><div><div class="eyebrow">WHEN YOU'VE LOST THE THREAD</div><h3>Gentle restart</h3></div><span class="momentum-icon">↺</span></div>
+            <p class="muted">No catching up. No punishment. Name what matters now and restart from there.</p>
+            <label class="momentum-restart-label">What's the next tiny action?<input id="momentum-restart-input" maxlength="140" placeholder="Open the notes. Read one page. Send one message."></label>
+            <button class="new-button" id="momentum-restart-add">Add as a task</button>
+          </article>
+        </div>
+        <p class="momentum-note">This space is a support tool, not a test. No streaks, shame scores or overdue-task penalties.</p>
+      </section>
 
       <section class="content hidden" id="view-calendar">
         <div class="page-heading calendar-heading"><div><div class="eyebrow">YOUR TIME, IN ONE PLACE</div><h1>Your <em>calendar.</em></h1><p class="subheading">Google Calendar, alongside your Pebble+ plans.</p></div><div class="calendar-actions"><button class="icon-button" id="calendar-sync" title="Refresh Google Calendar">↻</button><button class="new-button" id="calendar-add">＋ Add event</button></div></div>
