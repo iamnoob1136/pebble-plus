@@ -152,10 +152,10 @@
 
   // Google Calendar integration. OAuth access tokens stay in memory only.
   let googleAccessToken=null,googleEvents=[],calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
-  let selectedCalendarDate=new Date().toISOString().slice(0,10);
+  const localDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  let selectedCalendarDate=localDateKey(new Date());
   const googleClientInput=$("#google-client-id");
   googleClientInput.value=localStorage.getItem("pebble-plus-google-client-id")||"";
-  const localDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
   const googleEventDate=e=>(e.start?.dateTime||e.start?.date||"").slice(0,10);
   const googleEventTime=e=>e.start?.dateTime?new Date(e.start.dateTime).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"All day";
   const googleEventEnd=e=>e.end?.dateTime?new Date(e.end.dateTime).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
