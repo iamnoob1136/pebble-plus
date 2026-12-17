@@ -290,3 +290,86 @@ body:not(.dark) .mini-progress,body:not(.dark) .large-progress,body:not(.dark) .
 body:not(.dark) .modal{background:#e9ebe9;color:#25282a;box-shadow:var(--neo-raised);border:0}
 body:not(.dark) .modal-field input,body:not(.dark) .modal-field select,body:not(.dark) .modal-field textarea{background:#e3e5e3;color:#25282a;box-shadow:var(--neo-inset);border:0}
 @media(max-width:760px){.sidebar{box-shadow:10px 0 28px #0008}.hero-card{box-shadow:8px 8px 18px #09090d,-5px -5px 14px #20202a}}
+
+
+/* FINAL VISUAL POLISH — restrained spectrum, consistent dark neumorphism */
+:root{
+ --bg:#121318;--surface:#1b1d24;--surface-2:#22252d;--ink:#eeeff0;--muted:#a0a3aa;
+ --green:#a8e6cf;--green-dark:#c2f2df;--green-pale:#20332d;
+ --coral:#e98b8d;--yellow:#e9cf83;--cyan:#8bcfd0;--violet:#a69bd1;
+ --neo-raised:6px 6px 14px #0b0c10,-5px -5px 13px #22242d;
+ --neo-inset:inset 4px 4px 8px #0d0e12,inset -4px -4px 8px #262832;
+}
+body,body.dark{background:var(--bg)!important;color:var(--ink)}
+.sidebar{background:#17191f!important;box-shadow:5px 0 15px #0a0b0f;border-right:1px solid #292b33}
+.topbar{background:rgba(23,25,31,.96)!important;box-shadow:0 4px 14px #0a0b0f;border-bottom:1px solid #292b33}
+.content{max-width:1380px}
+.welcome-row{margin-bottom:25px}
+.welcome-row h1,.page-heading h1{font-size:clamp(32px,3.1vw,43px);letter-spacing:-1.8px}
+.welcome-row h1 em,.page-heading h1 em{color:var(--green)}
+.subheading{color:#a0a3aa}
+.hero-card{
+ min-height:210px!important;max-height:230px;
+ background:linear-gradient(145deg,#20232b,#191b22)!important;
+ border:1px solid #30333d!important;border-radius:22px;
+ box-shadow:var(--neo-raised)!important;overflow:hidden
+}
+.hero-copy{padding:29px 34px!important;max-width:57%}
+.hero-kicker{color:var(--green);letter-spacing:1.8px;font-size:9px}
+.hero-copy h2{font-size:clamp(25px,2.4vw,34px)!important;line-height:1.12;letter-spacing:-1.1px}
+.hero-copy h2 em{color:var(--green)!important;font-style:normal}
+.hero-copy p{color:#a0a3aa;max-width:360px;font-size:13px;line-height:1.55}
+.text-button,.subtle-button{color:var(--green)!important;font-weight:600}
+.hero-art{width:39%!important;opacity:.75}
+.hero-art:before{
+ width:min(25vw,280px)!important;height:min(25vw,280px)!important;
+ right:12%!important;opacity:.78;filter:none!important;
+ background:repeating-linear-gradient(90deg,#d98285 0 4px,transparent 4px 14px,#d8c27d 14px 18px,transparent 18px 28px,#8dcdbb 28px 32px,transparent 32px 42px,#83c7ca 42px 46px,transparent 46px 56px,#9a90c5 56px 60px,transparent 60px 70px)!important;
+}
+.hero-art:after{color:#777b84}
+.section-heading{margin-top:27px;margin-bottom:13px}
+.section-heading h2,.panel-heading h3{font-size:21px;letter-spacing:-.55px}
+.stats-grid{gap:14px}
+.stat-card,.panel,.habit-card,.note-card,.goal-card,.personal-card{
+ background:linear-gradient(145deg,#20222a,#1a1c23)!important;
+ border:1px solid #2b2e38!important;border-radius:17px!important;
+ box-shadow:var(--neo-raised)!important;
+}
+.stat-card{padding:17px 19px;min-height:128px}
+.stat-card:after{width:2px!important;opacity:.55!important;box-shadow:none!important}
+.stat-card:nth-child(1){--card-accent:#a8e6cf!important}
+.stat-card:nth-child(2){--card-accent:#a8e6cf!important}
+.stat-card:nth-child(3){--card-accent:#a8e6cf!important}
+.stat-icon{background:#1a1c23!important;color:var(--green)!important;box-shadow:var(--neo-inset)!important;border:0!important}
+.stat-number{font-size:30px;letter-spacing:-1.2px;color:#f0f1f1}
+.stat-number span,.stat-foot,.stat-caption{color:#9da1a9}
+.mini-progress,.large-progress,.goal-progress{background:#111318!important;box-shadow:var(--neo-inset)!important}
+.mini-progress i,.large-progress i,.goal-progress i{background:linear-gradient(90deg,#79bda5,#a8e6cf)!important}
+.date-pill{background:#1b1d24!important;color:#c6c9ce!important;box-shadow:var(--neo-raised)!important;border:1px solid #292c35!important}
+.date-dot{background:var(--green)!important;box-shadow:0 0 7px #a8e6cf66!important}
+.new-button{background:linear-gradient(145deg,#b4ecd8,#91d5ba)!important;color:#15221c!important;box-shadow:var(--neo-raised)!important}
+.icon-button,.round-arrow,.filter-chip,.preset,.cancel-button{
+ background:#1b1d24!important;color:#d7d9dd!important;border:1px solid #2a2d36!important;box-shadow:var(--neo-raised)!important
+}
+.icon-button:active,.round-arrow:active,.filter-chip:active,.preset:active,.cancel-button:active{box-shadow:var(--neo-inset)!important}
+.nav-item.active{background:#1c2924!important;color:var(--green)!important;box-shadow:var(--neo-inset)!important}
+.upgrade-card{background:#1b1d24!important;box-shadow:var(--neo-raised)!important;border:1px solid #292c35!important}
+.personal-grid>div,.timeline-event,.habit-summary,.habit-encouragement{
+ background:#1b1d24!important;box-shadow:var(--neo-inset)!important;border:0!important;color:#d9dcdf!important
+}
+.personal-grid strong,.task-title,.habit-name,.note-card h3,.goal-card h3,.timeline-event strong{color:#e8eaec!important}
+.task-row,.habit-row{border-color:#2b2e37!important}
+.check-button,.habit-emoji{background:#1b1d24!important;color:#d8dbdf!important;box-shadow:var(--neo-raised)!important;border:1px solid #2b2e37!important}
+.check-button.checked{background:#1e332b!important;color:var(--green)!important;box-shadow:var(--neo-inset)!important;border-color:#355044!important}
+.modal{background:#1b1d24!important;color:#eceef0!important;box-shadow:var(--neo-raised)!important;border:1px solid #30333d!important}
+.modal-field input,.modal-field select,.modal-field textarea{background:#14161c!important;color:#eceef0!important;box-shadow:var(--neo-inset)!important;border:0!important}
+.timer-ring{background:radial-gradient(circle,#1b1d24 57%,#121318 58%)!important;box-shadow:inset 7px 7px 14px #0b0c10,inset -7px -7px 14px #272a34,0 0 0 7px #17191f,0 0 0 8px #30333c!important;border:0!important}
+.toast{background:#c6efdc!important;color:#14221b!important;box-shadow:var(--neo-raised)!important}
+@media(max-width:760px){
+ .hero-card{min-height:215px!important;max-height:none}
+ .hero-copy{padding:24px 22px!important;max-width:72%}
+ .hero-art{width:43%!important;opacity:.55}
+ .hero-art:before{width:210px!important;height:210px!important;right:0!important}
+ .stats-grid{gap:10px}
+ .stat-card{min-height:118px;padding:14px}
+}
