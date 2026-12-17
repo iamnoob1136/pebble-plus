@@ -389,3 +389,64 @@ body,body:not(.dark){--bg:#121318;--surface:#1b1d24;--surface-2:#22252d;--ink:#e
 .icon-button,.date-pill,.round-arrow,.filter-chip,.preset,.cancel-button,.check-button,.habit-emoji{background:#1b1d24!important;color:#d7d9dd!important;box-shadow:6px 6px 14px #0b0c10,-5px -5px 13px #22242d!important;border:1px solid #2a2d36!important}
 .nav-item.active{background:#1c2924!important;color:#a8e6cf!important;box-shadow:inset 4px 4px 8px #0d0e12,inset -4px -4px 8px #262832!important}
 .hero-copy h2 em,.welcome-row h1 em,.page-heading h1 em{color:#a8e6cf!important}
+
+
+/* REAL LIGHT MODE — intentionally distinct from the charcoal dark theme */
+body:not(.dark){
+ --bg:#e9edf0;--surface:#edf1f4;--surface-2:#e2e8ed;--ink:#26313a;--muted:#77848e;
+ --line:#d4dce2;--green:#39745e;--green-dark:#285b48;--green-pale:#dcebe3;
+ --neo-raised:8px 8px 18px #c8d1d8,-8px -8px 18px #ffffff;
+ --neo-inset:inset 5px 5px 10px #c8d1d8,inset -5px -5px 10px #ffffff;
+ background:#e9edf0!important;color:#26313a!important
+}
+body:not(.dark) .app-shell,body:not(.dark) .main-area,body:not(.dark) .content,
+body:not(.dark) #view-home,body:not(.dark) #view-planner,body:not(.dark) #view-tasks,
+body:not(.dark) #view-habits,body:not(.dark) #view-focus,body:not(.dark) #view-notes,
+body:not(.dark) #view-goals{background:#e9edf0!important;color:#26313a!important}
+body:not(.dark) .sidebar{background:#e2e8ed!important;color:#26313a!important;border-color:#d0d9df!important;box-shadow:7px 0 18px #c5ced5!important}
+body:not(.dark) .topbar{background:#e9edf0!important;color:#26313a!important;border-color:#d3dce2!important;box-shadow:0 5px 16px #c5ced577!important}
+body:not(.dark) .brand-name,body:not(.dark) .breadcrumb strong,
+body:not(.dark) .welcome-row h1,body:not(.dark) .page-heading h1,
+body:not(.dark) .section-heading h2,body:not(.dark) .panel-heading h3,
+body:not(.dark) .hero-copy h2,body:not(.dark) .stat-number,
+body:not(.dark) .task-title,body:not(.dark) .habit-name,
+body:not(.dark) .personal-grid strong,body:not(.dark) .note-card h3,
+body:not(.dark) .goal-card h3,body:not(.dark) .timeline-event strong{color:#26313a!important}
+body:not(.dark) .eyebrow,body:not(.dark) .subheading,body:not(.dark) .muted,
+body:not(.dark) .task-meta,body:not(.dark) .stat-foot,body:not(.dark) .stat-caption,
+body:not(.dark) .breadcrumb{color:#77848e!important}
+body:not(.dark) .hero-card{background:linear-gradient(145deg,#f0f4f7,#e3eaf0)!important;border:1px solid #d5dfe6!important;box-shadow:var(--neo-raised)!important}
+body:not(.dark) .hero-copy h2 em,body:not(.dark) .welcome-row h1 em,
+body:not(.dark) .page-heading h1 em{color:#39745e!important}
+body:not(.dark) .stat-card,body:not(.dark) .panel,body:not(.dark) .habit-card,
+body:not(.dark) .note-card,body:not(.dark) .goal-card,body:not(.dark) .personal-card{
+ background:linear-gradient(145deg,#f0f4f7,#e5ebef)!important;
+ color:#26313a!important;border:1px solid #d6dfe5!important;box-shadow:var(--neo-raised)!important
+}
+body:not(.dark) .personal-grid>div,body:not(.dark) .timeline-event,
+body:not(.dark) .habit-summary,body:not(.dark) .habit-encouragement{
+ background:#e9eef2!important;color:#36434c!important;box-shadow:var(--neo-inset)!important;border:0!important
+}
+body:not(.dark) .icon-button,body:not(.dark) .date-pill,body:not(.dark) .round-arrow,
+body:not(.dark) .filter-chip,body:not(.dark) .preset,body:not(.dark) .cancel-button,
+body:not(.dark) .check-button,body:not(.dark) .habit-emoji,body:not(.dark) .task-action{
+ background:#e9eef2!important;color:#40505a!important;border:1px solid #d5dfe5!important;box-shadow:var(--neo-raised)!important
+}
+body:not(.dark) .nav-item{color:#65737d!important}
+body:not(.dark) .nav-item.active{background:#e9eef2!important;color:#285b48!important;box-shadow:var(--neo-inset)!important}
+body:not(.dark) .upgrade-card{background:#e9eef2!important;color:#26313a!important;border:1px solid #d5dfe5!important;box-shadow:var(--neo-raised)!important}
+body:not(.dark) .upgrade-card strong{color:#26313a!important}
+body:not(.dark) .mini-progress,body:not(.dark) .large-progress,body:not(.dark) .goal-progress{
+ background:#dce4e9!important;box-shadow:var(--neo-inset)!important
+}
+body:not(.dark) .mini-progress i,body:not(.dark) .large-progress i,body:not(.dark) .goal-progress i{
+ background:linear-gradient(90deg,#6ca88d,#39745e)!important
+}
+body:not(.dark) .stat-icon{background:#e9eef2!important;color:#39745e!important;box-shadow:var(--neo-inset)!important}
+body:not(.dark) .check-button.checked{background:#dcebe3!important;color:#285b48!important;box-shadow:var(--neo-inset)!important}
+body:not(.dark) .modal{background:#e9eef2!important;color:#26313a!important;border:1px solid #d5dfe5!important;box-shadow:var(--neo-raised)!important}
+body:not(.dark) .modal-field input,body:not(.dark) .modal-field select,
+body:not(.dark) .modal-field textarea{background:#e2e8ed!important;color:#26313a!important;box-shadow:var(--neo-inset)!important;border:0!important}
+body:not(.dark) .timer-ring{background:radial-gradient(circle,#e9eef2 57%,#dce4e9 58%)!important;box-shadow:inset 7px 7px 14px #c8d1d8,inset -7px -7px 14px #fff,0 0 0 7px #e2e8ed,0 0 0 8px #d1dbe1!important}
+body:not(.dark) .task-row,body:not(.dark) .habit-row{border-color:#d3dce2!important}
+body:not(.dark) .new-button{background:linear-gradient(145deg,#b8efd9,#8ed3b6)!important;color:#183629!important;box-shadow:var(--neo-raised)!important}
