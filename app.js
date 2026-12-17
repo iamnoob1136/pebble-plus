@@ -1,0 +1,115 @@
+(() => {
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const todayKey = new Date().toLocaleDateString('en-CA');
+  const seed = {
+    tasks:[
+      {id:1,title:"Plan the week ahead",priority:"medium",time:"09:00",done:false},
+      {id:2,title:"Make time for a little reading",priority:"low",time:"12:30",done:false},
+      {id:3,title:"Take a proper lunch break",priority:"high",time:"13:30",done:false},
+      {id:4,title:"Tidy up your workspace",priority:"low",time:"17:00",done:true}
+    ],
+    habits:[
+      {id:1,name:"Drink enough water",emoji:"💧",done:false},
+      {id:2,name:"Move your body",emoji:"🌿",done:false},
+      {id:3,name:"Read for 20 minutes",emoji:"📖",done:false},
+      {id:4,name:"A little quiet time",emoji:"☁️",done:true}
+    ],
+    events:[
+      {id:1,time:"09:00",title:"A fresh start",detail:"Ease into the day"},
+      {id:2,time:"11:00",title:"Focused work",detail:"One important thing at a time"},
+      {id:3,time:"13:00",title:"Lunch & reset",detail:"Step away from your screen"},
+      {id:4,time:"16:00",title:"A little movement",detail:"Make space to recharge"}
+    ],
+    notes:[{id:1,title:"A thought to keep",body:"Progress doesn't need to be loud. Showing up is enough.",date:todayKey}],
+    goals:[{id:1,title:"Make more room for myself",detail:"Build routines that feel sustainable.",progress:25}]
+  };
+  function load(){
+    try {
+      const saved = JSON.parse(localStorage.getItem("pebble-plus-data") || "null");
+      if (!saved) return structuredClone(seed);
+      return {...structuredClone(seed),...saved};
+    } catch { return structuredClone(seed); }
+  }
+  let data=load(), activeView="home", taskFilter="all", focusMinutes=25, remaining=1500, timer=null, focusTotal=Number(localStorage.getItem("pebble-plus-focus")||0);
+  const persist=()=>localStorage.setItem("pebble-plus-data",JSON.stringify(data));
+  const esc=(v)=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmtDate=(d)=>d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  $("#today-date").textContent=fmtDate(new Date()); $("#planner-date").textContent=fmtDate(new Date());
+  $("#today-label").textContent=new Date().toLocaleDateString(undefined,{weekday:"long"}).toUpperCase()+" · YOUR PERSONAL SPACE";
+  const nextId=(arr)=>Math.max(0,...arr.map(x=>x.id||0))+1;
+  function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300);}
+  function go(view){
+    activeView=view;
+    $$(".content").forEach(x=>x.classList.add("hidden"));
+    $("#view-"+view).classList.remove("hidden");
+    $$(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
+    $("#crumb-current").textContent=({home:"Overview",planner:"My day",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
+    $("#sidebar").classList.remove("open"); render();
+  }
+  $$("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
+  $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+  $("#mobile-menu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+  $("#theme-toggle").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("pebble-plus-dark",document.body.classList.contains("dark")?"1":"0");});
+  if(localStorage.getItem("pebble-plus-dark")==="1")document.body.classList.add("dark");
+
+  function render(){
+    const done=data.tasks.filter(t=>t.done).length, total=data.tasks.length;
+    $("#task-count").textContent=total-done;
+    $("#stat-tasks").innerHTML=done+'<span> / '+total+'</span>';
+    $("#task-progress").style.width=(total?done/total*100:0)+"%";
+    $("#task-progress-text").textContent=total?Math.round(done/total*100)+"% completed":"A fresh start";
+    const hd=data.habits.filter(h=>h.done).length, ht=data.habits.length;
+    $("#stat-habits").innerHTML=hd+'<span> / '+ht+'</span>';
+    $("#habit-progress").style.width=(ht?hd/ht*100:0)+"%";
+    $("#habit-progress-text").textContent=ht?Math.round(hd/ht*100)+"% of your habits":"Small steps add up";
+    $("#stat-focus").innerHTML=focusTotal+'<span> min</span>';
+    $("#home-task-list").innerHTML=data.tasks.slice(0,5).map(taskHTML).join("")||empty("Nothing on your list yet","Add one small thing to get started.");
+    $("#home-habit-list").innerHTML=data.habits.slice(0,5).map(habitHTML).join("")||empty("No habits yet","Add a habit you'd like to nurture.");
+    $("#all-task-list").innerHTML=(data.tasks.filter(t=>taskFilter==="all"||(taskFilter==="done"?t.done:!t.done)).map(taskHTML).join(""))||empty("A clear little space","There are no tasks in this view.");
+    $("#timeline").innerHTML=data.events.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(e=>'<div class="timeline-row"><div class="timeline-time">'+esc(e.time)+'</div><div class="timeline-event"><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail||"")+'</p></div></div>').join("")||empty("No plans just yet","Add an event to shape your day.");
+    $("#habit-cards").innerHTML=data.habits.map(h=>'<div class="habit-card"><span class="habit-emoji">'+esc(h.emoji)+'</span><div class="habit-card-main"><strong>'+esc(h.name)+'</strong><small>'+(h.done?"Completed today · lovely work":"A little progress, today")+'</small></div><button class="check-button '+(h.done?"checked":"")+'" data-habit="'+h.id+'">'+(h.done?"✓":"")+'</button></div>').join("")||empty("Start with one habit","Choose something small and meaningful.");
+    $("#habit-summary-count").textContent=hd+" of "+ht;
+    $("#habit-summary-progress").style.width=(ht?hd/ht*100:0)+"%";
+    $("#habit-summary-message").textContent=hd===ht&&ht?"All done for today. Beautifully done.":"Every small step counts.";
+    $("#notes-grid").innerHTML=data.notes.map(n=>'<article class="note-card"><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p><small>'+esc(n.date||"")+'</small></article>').join("")||empty("A blank page","Save a thought, reminder or idea.");
+    $("#goals-grid").innerHTML=data.goals.map(g=>'<article class="goal-card"><div class="eyebrow">A THING THAT MATTERS</div><h3>'+esc(g.title)+'</h3><p>'+esc(g.detail||"")+'</p><strong>'+Number(g.progress||0)+'%</strong><div class="goal-progress"><i style="width:'+Math.max(0,Math.min(100,Number(g.progress||0)))+'%"></i></div></article>').join("")||empty("Dream a little","Add a goal to give your next steps direction.");
+    bindChecks();
+  }
+  function empty(title,desc){return '<div class="empty-state"><strong>'+title+'</strong>'+desc+'</div>';}
+  function taskHTML(t){return '<div class="task-row"><button class="check-button '+(t.done?"checked":"")+'" data-task="'+t.id+'">'+(t.done?"✓":"")+'</button><span class="task-title '+(t.done?"completed":"")+'">'+esc(t.title)+'</span><span class="task-meta">'+esc(t.time||"")+'</span><i class="priority-dot '+esc(t.priority||"medium")+'"></i></div>';}
+  function habitHTML(h){return '<div class="habit-row"><span class="habit-emoji">'+esc(h.emoji)+'</span><span class="habit-name">'+esc(h.name)+'</span><button class="check-button '+(h.done?"checked":"")+'" data-habit="'+h.id+'">'+(h.done?"✓":"")+'</button></div>';}
+  function bindChecks(){
+    $$("[data-task]").forEach(b=>b.onclick=()=>{const t=data.tasks.find(x=>x.id===Number(b.dataset.task));if(t){t.done=!t.done;persist();render();}});
+    $$("[data-habit]").forEach(b=>b.onclick=()=>{const h=data.habits.find(x=>x.id===Number(b.dataset.habit));if(h){h.done=!h.done;persist();render();}});
+  }
+  $$(".filter-chip").forEach(b=>b.onclick=()=>{$$(".filter-chip").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");taskFilter=b.dataset.filter;render();});
+
+  const backdrop=$("#modal-backdrop"), fields=$("#modal-fields");
+  function openModal(type){
+    const configs={
+      task:{eyebrow:"MAKE A LITTLE SPACE",title:"Add a task",fields:[["title","What needs doing?","text","A small, doable step"],["time","When?","time",""],["priority","Priority","select",["low","medium","high"]]],save:v=>{data.tasks.unshift({id:nextId(data.tasks),title:v.title,time:v.time,priority:v.priority,done:false});}},
+      event:{eyebrow:"SHAPE YOUR DAY",title:"Add an event",fields:[["title","What is happening?","text","Give it a name"],["time","Time","time",""],["detail","A little detail","text","Optional note"]],save:v=>{data.events.push({id:nextId(data.events),...v});}},
+      habit:{eyebrow:"SHOW UP FOR YOURSELF",title:"Add a habit",fields:[["name","What would you like to practice?","text","e.g. Stretch for 5 minutes"],["emoji","Choose an emoji","text","🌱"]],save:v=>{data.habits.push({id:nextId(data.habits),name:v.name,emoji:v.emoji||"🌱",done:false});}},
+      note:{eyebrow:"SAVE THAT THOUGHT",title:"New note",fields:[["title","Title","text","A thought to keep"],["body","Your note","textarea","Write anything..."]],save:v=>{data.notes.unshift({id:nextId(data.notes),...v,date:todayKey});}},
+      goal:{eyebrow:"KEEP YOUR WHY CLOSE",title:"New goal",fields:[["title","What matters to you?","text","Name your goal"],["detail","A few details","textarea","Why does this matter?"] ,["progress","Progress (%)","number","0"]],save:v=>{data.goals.push({id:nextId(data.goals),title:v.title,detail:v.detail,progress:Number(v.progress)||0});}}
+    };
+    const c=configs[type];$("#modal-eyebrow").textContent=c.eyebrow;$("#modal-title").textContent=c.title;fields.innerHTML=c.fields.map(([name,label,kind,placeholder])=>'<div class="modal-field"><label for="field-'+name+'">'+label+'</label>'+(kind==="select"?'<select id="field-'+name+'" name="'+name+'">'+placeholder.map(o=>'<option value="'+o+'">'+o[0].toUpperCase()+o.slice(1)+'</option>').join("")+'</select>':kind==="textarea"?'<textarea id="field-'+name+'" name="'+name+'" placeholder="'+placeholder+'"></textarea>':'<input id="field-'+name+'" name="'+name+'" type="'+kind+'" placeholder="'+placeholder+'" '+(name==="progress"?'min="0" max="100"':'')+' '+(name==="title"||name==="name"?'required':'')+' />')+'</div>').join("");
+    backdrop.classList.remove("hidden");
+    $("#modal-form").onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));if((values.title||values.name||"").trim()===""){toast("Give it a name first.");return;}c.save(values);persist();closeModal();render();toast("Saved to your space.");};
+    setTimeout(()=>fields.querySelector("input,textarea,select")?.focus(),50);
+  }
+  function closeModal(){backdrop.classList.add("hidden");}
+  $("#modal-close").onclick=closeModal;$("#modal-cancel").onclick=closeModal;backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeModal();});
+  $("#quick-add").onclick=()=>openModal("task");$("#add-task-inline").onclick=()=>openModal("task");$("#tasks-add").onclick=()=>openModal("task");$("#planner-add").onclick=()=>openModal("event");$("#habit-add").onclick=()=>openModal("habit");$("#note-add").onclick=()=>openModal("note");$("#goal-add").onclick=()=>openModal("goal");
+
+  function updateTimer(){const m=Math.floor(remaining/60),s=remaining%60;$("#timer-display").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+  $$(".preset").forEach(b=>b.onclick=()=>{if(timer)return;$$(".preset").forEach(x=>x.classList.remove("active"));b.classList.add("active");focusMinutes=Number(b.dataset.minutes);remaining=focusMinutes*60;updateTimer();});
+  $("#timer-start").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("#timer-start").textContent="Resume focus";$("#timer-state").textContent="PAUSED";return;}$("#timer-start").textContent="Pause session";$("#timer-state").textContent="YOU'RE IN YOUR FLOW";timer=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timer);timer=null;focusTotal+=focusMinutes;localStorage.setItem("pebble-plus-focus",focusTotal);$("#timer-start").textContent="Start again";$("#timer-state").textContent="SESSION COMPLETE";render();toast("Lovely work. Take a little break.");}},1000);};
+  $("#timer-reset").onclick=()=>{if(timer)clearInterval(timer);timer=null;remaining=focusMinutes*60;updateTimer();$("#timer-start").textContent="Start focus";$("#timer-state").textContent="READY WHEN YOU ARE";};
+  updateTimer();
+  $("#search-open").onclick=()=>{const q=prompt("Search your tasks and notes");if(!q)return;const term=q.toLowerCase();const found=[...data.tasks.filter(x=>x.title.toLowerCase().includes(term)),...data.notes.filter(x=>(x.title+" "+x.body).toLowerCase().includes(term))];toast(found.length?found.length+" matching item(s) found":"No matches yet.");};
+  $("#profile-button").onclick=()=>toast("Your personal workspace · saved on this device");
+  $("#add-task-inline").setAttribute("title","Create a new task");
+  render();
+})();
