@@ -74,7 +74,7 @@
     $$(".content").forEach(x=>x.classList.add("hidden"));
     $("#view-"+view).classList.remove("hidden");
     $$(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
-    $("#crumb-current").textContent=({home:"Overview",planner:"My day",calendar:"Calendar",smartplan:"Smart plan",momentum:"Momentum",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
+    $("#crumb-current").textContent=({home:"Today",planner:"My day",calendar:"Calendar",smartplan:"Plan",library:"Library",momentum:"Get unstuck",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
     $("#sidebar").classList.remove("open"); render();
   }
   $$("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
