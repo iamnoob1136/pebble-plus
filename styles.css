@@ -293,3 +293,63 @@ body.dark .smartplan-icon{background:#243b35;color:#b9f0df}
 body.dark .smartplan-day{background:#202027}body.dark .smartplan-block{background:#292932}
 @media(max-width:900px){.smartplan-settings-grid,.smartplan-columns{grid-template-columns:1fr}}
 @media(max-width:560px){.smartplan-controls{grid-template-columns:1fr 1fr}.time-map-list label{grid-template-columns:minmax(105px,1fr) 1fr 14px 1fr;gap:4px}.smartplan-summary{padding:13px}.smartplan-block{grid-template-columns:78px minmax(0,1fr)}}
+
+
+/* Teamup-inspired calendar board, styled for Pebble+ */
+.teamup-calendar-shell{display:grid;grid-template-columns:218px minmax(0,1fr);gap:14px;align-items:start}
+.teamup-sidebar{padding:16px 14px;min-width:0;position:sticky;top:18px}
+.teamup-mini-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.teamup-mini-head strong{font-size:13px;color:var(--ink)}
+.teamup-mini-head>div{display:flex;gap:4px}
+.teamup-mini-head .round-arrow{width:27px;height:27px}
+.teamup-mini-weekdays,.teamup-mini-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.teamup-mini-weekdays span{text-align:center;font-size:9px;color:var(--muted);padding:5px 0}
+.teamup-mini-day{border:0;background:transparent;color:var(--ink);border-radius:7px;min-width:0;aspect-ratio:1;padding:0;font:inherit;font-size:10px;cursor:pointer}
+.teamup-mini-day:hover{background:var(--surface-2)}
+.teamup-mini-day.outside{opacity:.28}.teamup-mini-day.today{outline:1px solid var(--green)}
+.teamup-mini-day.selected{background:var(--green);color:#13231e;font-weight:700}
+.teamup-sidebar-section{border-top:1px solid var(--line);margin-top:17px;padding-top:15px}
+.teamup-sidebar-title{display:flex;justify-content:space-between;font-size:9px;letter-spacing:1.1px;font-weight:700;color:var(--muted);margin-bottom:10px}
+.teamup-filter{display:flex;align-items:center;gap:8px;padding:7px 4px;font-size:11px;color:var(--ink);cursor:pointer}
+.teamup-filter input{accent-color:var(--green);margin:0}
+.calendar-filter-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.calendar-filter-dot.google{background:#70a9a1}.calendar-filter-dot.pebble{background:#a19bd8}
+.calendar-filter-dot.study{background:#8e82d2}.calendar-filter-dot.work{background:#dca34f}.calendar-filter-dot.personal{background:#65bba5}.calendar-filter-dot.fitness{background:#e18b9a}
+.teamup-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 5px;margin:10px 3px 0}
+.teamup-legend span{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--muted)}
+.teamup-sidebar-note{margin-top:24px;padding:13px;border-radius:11px;background:var(--surface-2)}
+.teamup-sidebar-note strong{font:500 14px "Playfair Display";color:var(--ink)}
+.teamup-sidebar-note p{font-size:10px;line-height:1.55;color:var(--muted);margin:5px 0 0}
+.teamup-main{min-width:0;border:1px solid var(--line);border-radius:15px;background:var(--surface);overflow:hidden}
+.teamup-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line)}
+.teamup-toolbar-left{display:flex;align-items:center;gap:7px;min-width:0}
+.teamup-toolbar-left strong{font-size:14px;color:var(--ink);margin-left:7px;white-space:nowrap}
+.teamup-toolbar-left .round-arrow{width:30px;height:30px}
+.teamup-view-switch{display:flex;align-items:center;gap:3px;padding:3px;background:var(--surface-2);border-radius:10px}
+.teamup-view-switch button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:10px;padding:7px 10px;border-radius:7px;cursor:pointer}
+.teamup-view-switch button.selected{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #00000012}
+.teamup-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--surface-2)}
+.teamup-weekdays span{text-align:center;padding:9px 4px;font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.teamup-board{display:grid}
+.teamup-week-row{border-bottom:1px solid var(--line);min-width:0}
+.teamup-week-row:last-child{border-bottom:0}
+.teamup-week-content{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:24px;grid-template-rows:30px repeat(var(--event-lanes),23px);gap:2px 0;padding:4px 0 6px;min-height:calc(30px + var(--event-lanes)*25px)}
+.teamup-date-cell{grid-row:1;border:0;border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:10px;text-align:left;padding:5px 7px;cursor:pointer;position:relative;z-index:1}
+.teamup-date-cell:hover{background:var(--surface-2)}
+.teamup-date-cell.outside{opacity:.3}
+.teamup-date-cell.today span{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--green);color:#13231e;font-weight:700}
+.teamup-date-cell.selected{background:var(--green-pale)}
+.teamup-event-bar{z-index:2;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;margin:0 2px;border:0;border-radius:5px;padding:3px 6px;color:#fff;font:500 9px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 1px 1px #00000012}
+.teamup-event-bar.google{background:#548f88}.teamup-event-bar.study{background:#7468b8}.teamup-event-bar.work{background:#c78a36}.teamup-event-bar.personal{background:#4c9d87}.teamup-event-bar.fitness{background:#c96f83}.teamup-event-bar.pebble{background:#7f78b7}
+.teamup-event-bar:hover{filter:brightness(1.08)}
+.teamup-agenda-drawer{padding:16px 17px;border-top:1px solid var(--line);background:var(--surface)}
+.teamup-agenda-drawer .calendar-agenda-head h3{font:500 18px "Playfair Display"}
+.teamup-agenda-drawer .calendar-event-item{background:var(--surface-2)}
+.teamup-board.agenda-view{display:none}
+.teamup-main:has(.teamup-board.agenda-view) .teamup-agenda-drawer{border-top:0}
+body.dark .teamup-sidebar-note{background:#25252d}
+body.dark .teamup-view-switch button.selected{background:#303039;color:#f4f1ed}
+body.dark .teamup-event-bar{filter:saturate(.88)}
+@media(max-width:1000px){.teamup-calendar-shell{grid-template-columns:190px minmax(0,1fr)}.teamup-sidebar{padding:13px 10px}.teamup-toolbar{flex-wrap:wrap}}
+@media(max-width:760px){.teamup-calendar-shell{grid-template-columns:1fr}.teamup-sidebar{position:static;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.teamup-sidebar-section{margin-top:0}.teamup-sidebar-note{display:none}.teamup-toolbar-left strong{font-size:12px}.teamup-view-switch button{padding:6px 7px;font-size:9px}.teamup-week-content{grid-auto-rows:21px;grid-template-rows:28px repeat(var(--event-lanes),21px);min-height:calc(28px + var(--event-lanes)*23px)}.teamup-event-bar{font-size:8px;padding:2px 4px}.teamup-date-cell{font-size:9px;padding:4px}}
+@media(max-width:480px){.teamup-sidebar{grid-template-columns:1fr}.teamup-sidebar-section{margin-top:12px}.teamup-mini-grid{max-width:280px}.teamup-toolbar{padding:10px}.teamup-toolbar-left{gap:4px}.teamup-toolbar-left .round-arrow{width:26px;height:26px}.teamup-view-switch{width:100%;justify-content:space-between}.teamup-view-switch button{flex:1}.teamup-weekdays span{font-size:8px}.teamup-date-cell{padding:3px 4px}.teamup-agenda-drawer{padding:12px}}
