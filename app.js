@@ -1,7 +1,7 @@
 (() => {
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-  const todayKey = new Date().toLocaleDateString('en-CA');
+  const todayKey = [new Date().getFullYear(),String(new Date().getMonth()+1).padStart(2,"0"),String(new Date().getDate()).padStart(2,"0")].join("-");
   const seed = {
     profile:{role:"Medical intern",examGoal:"INI-CET · May 2027",studyTarget:"4–5 hours on study days",primarySubject:"Microbiology",otherFocus:"Preclinical and paraclinical revision",fitness:"Badminton and home workouts",weeklyReset:"Sunday · 8:30 AM wake-up target"},
     tasks:[
@@ -76,6 +76,7 @@
     $$(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
     $("#crumb-current").textContent=({home:"Today",planner:"My day",calendar:"Calendar",smartplan:"Plan",library:"Library",momentum:"Get unstuck",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
     $("#sidebar").classList.remove("open"); render();
+    if(view==="calendar"){try{renderCalendar();}catch(error){console.error("Pebble calendar render failed:",error);toast("Calendar could not render: "+error.message);}}
   }
   $$("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
   $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
