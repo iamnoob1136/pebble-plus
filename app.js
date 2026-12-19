@@ -305,7 +305,6 @@
   $("#timer-reset").onclick=()=>{if(timer)clearInterval(timer);timer=null;remaining=focusMinutes*60;updateTimer();$("#timer-start").textContent="Start focus";$("#timer-state").textContent="READY WHEN YOU ARE";};
   updateTimer();
   $("#search-open").onclick=()=>{const q=prompt("Search your tasks and notes");if(!q)return;const term=q.toLowerCase();const found=[...data.tasks.filter(x=>x.title.toLowerCase().includes(term)),...data.notes.filter(x=>(x.title+" "+x.body).toLowerCase().includes(term))];toast(found.length?found.length+" matching item(s) found":"No matches yet.");};
-  $("#profile-button").onclick=()=>toast("Your personal workspace · saved on this device");
   $("#add-task-inline").setAttribute("title","Create a new task");
 
   // Google Calendar integration. OAuth access tokens stay in memory only.
