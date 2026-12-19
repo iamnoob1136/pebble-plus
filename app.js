@@ -451,6 +451,11 @@
   }
   $("#google-connect").addEventListener("click",connectGoogle);
   $("#calendar-sync").addEventListener("click",connectGoogle);
+
+  $("#calendar-mini-prev").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar();if(googleAccessToken)syncGoogleCalendar();});
+  $("#calendar-mini-next").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar();if(googleAccessToken)syncGoogleCalendar();});
+  $(".teamup-view-switch [data-calendar-view]").forEach(b=>b.addEventListener("click",()=>{calendarView=b.dataset.calendarView;renderCalendar();}));
+  ["calendar-filter-google","calendar-filter-pebble"].forEach(id=>$("#"+id).addEventListener("change",renderCalendar));
   $("#calendar-prev").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar();if(googleAccessToken)syncGoogleCalendar();});
   $("#calendar-next").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar();if(googleAccessToken)syncGoogleCalendar();});
   $("#calendar-today").addEventListener("click",()=>{calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);selectedCalendarDate=localDateKey(new Date());renderCalendar();});
