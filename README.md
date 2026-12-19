@@ -87,3 +87,8 @@ These are optional self-management supports, not a diagnostic or treatment tool.
 The **Smart plan** workspace adapts useful scheduling concepts: preferred-time maps, a daily time budget, deadline-aware scheduling across a seven-day horizon, and a priority board. Tasks can carry an estimated duration, deadline, priority and preferred time map. The scheduler places unfinished tasks into 15-minute-aligned slots and avoids overlapping Google Calendar events when those events have been loaded in the current session.
 
 This is a local-first scheduling assistant, not a full clone of SkedPal's proprietary AI scheduler. It does not edit Google Calendar events, infer hospital duty hours, or run background rescheduling while the app is closed. Users choose their own availability and rebuild the plan when commitments change. Smart plan settings and generated blocks are stored separately under `pebble-plus-smartplan-v1`; existing task, habit, note, goal, calendar and theme data are preserved.
+
+
+## Simplified workspace navigation
+
+Pebble+ now uses four primary destinations: **Today**, **Plan**, **Calendar**, and **Library**. Task capture and voice planning live in Plan, alongside automatic scheduling. Task management and the Momentum tools remain one click away from Plan. Habits, Focus, Notes, Goals, and the daily timeline are grouped in Library rather than occupying permanent sidebar slots. The Today dashboard prioritises current tasks, habits, focus and upcoming calendar items. This is a navigation and information-architecture simplification; existing feature views, local data stores, Google Calendar integration, and theme preference are retained.
