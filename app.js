@@ -216,7 +216,15 @@
     const summary=$("#smartplan-summary");
     if(summary){const unscheduled=unscheduledOverride||data.tasks.filter(t=>!t.done&&!assignments.some(a=>a.taskId===t.id));summary.innerHTML='<div><strong>'+assignments.length+' tasks placed · '+(totalMins/60).toFixed(1)+' hours planned</strong><span>'+(unscheduled.length?unscheduled.length+' task(s) need more time or a later deadline. ':'')+(completedBlocks?' '+completedBlocks+' scheduled task(s) completed.':'Review your week and adjust whenever duty or life changes.')+'</span></div><span class="smartplan-summary-mark">✳</span>';}
     const board=$("#smartplan-board");
-    if(board){const groups=[["high","Do first"],["medium","Next"],["low","When there's room"]];board.innerHTML=groups.map(([priority,label])=>'<section class="priority-lane"><div class="priority-lane-head"><strong>'+label+'</strong><span>'+data.tasks.filter(t=>!t.done&&(t.priority||"medium")===priority).length+'</span></div>'+data.tasks.filter(t=>!t.done&&(t.priority||"medium")===priority).map(t=>'<div class="priority-task"><strong>'+esc(t.title)+'</strong><small>'+esc(t.dueDate?"Due "+new Date(t.dueDate+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}):"Flexible deadline")+'</small><select data-priority-task="'+t.id+'" aria-label="Change priority"><option value="high" '+(priority==="high"?"selected":"")+'>High</option><option value="medium" '+(priority==="medium"?"selected":"")+'>Medium</option><option value="low" '+(priority==="low"?"selected":"")+'>Low</option></select></div>').join("")||'<p class="smartplan-empty">Nothing here.</p>'+'</section>').join("");board.querySelectorAll("[data-priority-task]").forEach(sel=>sel.addEventListener("change",()=>{const task=data.tasks.find(t=>t.id===Number(sel.dataset.priorityTask));if(task){task.priority=sel.value;persist();renderSmartPlan();}});}
+    if(board){
+      const groups=[["high","Do first"],["medium","Next"],["low","When there's room"]];
+      board.innerHTML=groups.map(([priority,label])=>{
+        const laneTasks=data.tasks.filter(t=>!t.done&&(t.priority||"medium")===priority);
+        const cards=laneTasks.map(t=>'<div class="priority-task"><strong>'+esc(t.title)+'</strong><small>'+esc(t.dueDate?"Due "+new Date(t.dueDate+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}):"Flexible deadline")+'</small><select data-priority-task="'+t.id+'" aria-label="Change priority"><option value="high" '+(priority==="high"?"selected":"")+'>High</option><option value="medium" '+(priority==="medium"?"selected":"")+'>Medium</option><option value="low" '+(priority==="low"?"selected":"")+'>Low</option></select></div>').join("");
+        return '<section class="priority-lane"><div class="priority-lane-head"><strong>'+label+'</strong><span>'+laneTasks.length+'</span></div>'+(cards||'<p class="smartplan-empty">Nothing here.</p>')+'</section>';
+      }).join("");
+      board.querySelectorAll("[data-priority-task]").forEach(sel=>sel.addEventListener("change",()=>{const task=data.tasks.find(t=>t.id===Number(sel.dataset.priorityTask));if(task){task.priority=sel.value;persist();renderSmartPlan();}}));
+    }
   }
   hydratePlanSettings();
   $("#smartplan-run").addEventListener("click",generateSmartSchedule);
