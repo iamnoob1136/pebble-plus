@@ -74,7 +74,7 @@
     $$(".content").forEach(x=>x.classList.add("hidden"));
     $("#view-"+view).classList.remove("hidden");
     $$(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
-    $("#crumb-current").textContent=({home:"Overview",planner:"My day",calendar:"Calendar",momentum:"Momentum",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
+    $("#crumb-current").textContent=({home:"Overview",planner:"My day",calendar:"Calendar",smartplan:"Smart plan",momentum:"Momentum",tasks:"Tasks",habits:"Habits",focus:"Focus",notes:"Notes",goals:"Goals"})[view];
     $("#sidebar").classList.remove("open"); render();
   }
   $$("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
@@ -127,7 +127,7 @@
   const backdrop=$("#modal-backdrop"), fields=$("#modal-fields");
   function openModal(type){
     const configs={
-      task:{eyebrow:"MAKE A LITTLE SPACE",title:"Add a task",fields:[["title","What needs doing?","text","A small, doable step"],["time","When?","time",""],["priority","Priority","select",["low","medium","high"]]],save:v=>{data.tasks.unshift({id:nextId(data.tasks),title:v.title,time:v.time,priority:v.priority,done:false});}},
+      task:{eyebrow:"MAKE A LITTLE SPACE",title:"Add a task",fields:[["title","What needs doing?","text","A small, doable step"],["time","Fixed time (optional)","time",""],["dueDate","Deadline","date",""],["duration","Estimated minutes","number","30"],["timeMap","Preferred time","select",["Any time","Deep work","Admin","Personal"]],["priority","Priority","select",["low","medium","high"]]],save:v=>{data.tasks.unshift({id:nextId(data.tasks),title:v.title,time:v.time,priority:v.priority,dueDate:v.dueDate||"",duration:Math.max(15,Number(v.duration)||30),timeMap:v.timeMap||"Any time",done:false});}},
       event:{eyebrow:"SHAPE YOUR DAY",title:"Add an event",fields:[["title","What is happening?","text","Give it a name"],["time","Time","time",""],["detail","A little detail","text","Optional note"]],save:v=>{data.events.push({id:nextId(data.events),...v});}},
       habit:{eyebrow:"SHOW UP FOR YOURSELF",title:"Add a habit",fields:[["name","What would you like to practice?","text","e.g. Stretch for 5 minutes"],["emoji","Choose an emoji","text","🌱"]],save:v=>{data.habits.push({id:nextId(data.habits),name:v.name,emoji:v.emoji||"🌱",done:false});}},
       note:{eyebrow:"SAVE THAT THOUGHT",title:"New note",fields:[["title","Title","text","A thought to keep"],["body","Your note","textarea","Write anything..."]],save:v=>{data.notes.unshift({id:nextId(data.notes),...v,date:todayKey});}},
@@ -142,6 +142,86 @@
   $("#modal-close").onclick=closeModal;$("#modal-cancel").onclick=closeModal;backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeModal();});
   $("#quick-add").onclick=()=>openModal("task");$("#add-task-inline").onclick=()=>openModal("task");$("#tasks-add").onclick=()=>openModal("task");$("#planner-add").onclick=()=>openModal("event");$("#habit-add").onclick=()=>openModal("habit");$("#note-add").onclick=()=>openModal("note");$("#goal-add").onclick=()=>openModal("goal");
 
+
+
+  // SkedPal-inspired local scheduler: time maps, priorities, daily budgets and adaptive slots.
+  const planStoreKey="pebble-plus-smartplan-v1";
+  const planDefaults={start:"09:00",end:"21:00",dailyBudget:6,maps:{deep:{start:"09:00",end:"12:00"},admin:{start:"12:00",end:"17:00"},personal:{start:"17:00",end:"21:00"}},assignments:[],generatedAt:""};
+  let planSettings={...planDefaults};
+  try{const savedPlan=JSON.parse(localStorage.getItem(planStoreKey)||"{}");planSettings={...planDefaults,...savedPlan,maps:{...planDefaults.maps,...(savedPlan.maps||{})}};}catch{}
+  const savePlanSettings=()=>localStorage.setItem(planStoreKey,JSON.stringify(planSettings));
+  const planToday=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+  const toMinutes=t=>{const [h,m]=String(t||"0:0").split(":").map(Number);return h*60+m;};
+  const fromMinutes=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  const plusDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+  const mapKey=name=>({"Deep work":"deep","Admin":"admin","Personal":"personal"}[name]||"");
+  function hydratePlanSettings(){
+    $("#plan-day-start").value=planSettings.start;$("#plan-day-end").value=planSettings.end;$("#plan-daily-budget").value=planSettings.dailyBudget;
+    Object.entries(planSettings.maps).forEach(([key,v])=>{$("#map-"+key+"-start").value=v.start;$("#map-"+key+"-end").value=v.end;});
+  }
+  function collectPlanSettings(){
+    planSettings.start=$("#plan-day-start").value||"09:00";planSettings.end=$("#plan-day-end").value||"21:00";planSettings.dailyBudget=Math.min(12,Math.max(1,Number($("#plan-daily-budget").value)||6));
+    Object.keys(planSettings.maps).forEach(key=>{planSettings.maps[key]={start:$("#map-"+key+"-start").value||planSettings.start,end:$("#map-"+key+"-end").value||planSettings.end};});
+    savePlanSettings();
+  }
+  function getBusyBlocks(day){
+    const busy=[];
+    googleEvents.forEach(ev=>{const start=ev.start?.dateTime,end=ev.end?.dateTime;if(!start||!end||start.slice(0,10)!==day)return;const a=new Date(start),b=new Date(end);busy.push([a.getHours()*60+a.getMinutes(),b.getHours()*60+b.getMinutes()]);});
+    return busy;
+  }
+  function overlaps(a,b,blocks){return blocks.some(([x,y])=>a<y&&b>x);}
+  function generateSmartSchedule(){
+    collectPlanSettings();
+    const start=toMinutes(planSettings.start),end=toMinutes(planSettings.end);
+    if(end<=start){toast("Your planning window must end after it starts.");return;}
+    const open=data.tasks.filter(t=>!t.done).map(t=>({...t,duration:Math.min(240,Math.max(15,Number(t.duration)||30))}));
+    const rank={high:0,medium:1,low:2};
+    open.sort((a,b)=>{const pa=rank[a.priority]??1,pb=rank[b.priority]??1;if(pa!==pb)return pa-pb;const da=a.dueDate||"9999-12-31",db=b.dueDate||"9999-12-31";return da.localeCompare(db);});
+    const scheduled=[],unscheduled=[],dailyUsed={};
+    for(const task of open){
+      const deadline=task.dueDate||plusDays(planToday(),6);
+      let placed=false;
+      for(let offset=0;offset<7&&!placed;offset++){
+        const day=plusDays(planToday(),offset);if(day>deadline)break;
+        const used=dailyUsed[day]||0;if(used+task.duration>planSettings.dailyBudget*60)continue;
+        const busy=getBusyBlocks(day);
+        scheduled.filter(x=>x.date===day).forEach(x=>busy.push([x.startMin,x.endMin]));
+        const key=mapKey(task.timeMap),window=key?planSettings.maps[key]:{start:planSettings.start,end:planSettings.end};
+        const winStart=Math.max(start,toMinutes(window.start)),winEnd=Math.min(end,toMinutes(window.end));
+        for(let slot=winStart;slot+task.duration<=winEnd;slot+=15){
+          if(!overlaps(slot,slot+task.duration,busy)){
+            scheduled.push({taskId:task.id,title:task.title,date:day,startMin:slot,endMin:slot+task.duration,priority:task.priority||"medium",timeMap:task.timeMap||"Any time"});
+            dailyUsed[day]=used+task.duration;placed=true;break;
+          }
+        }
+      }
+      if(!placed)unscheduled.push(task);
+    }
+    planSettings.assignments=scheduled;planSettings.generatedAt=new Date().toISOString();savePlanSettings();
+    renderSmartPlan(unscheduled);
+  }
+  function renderSmartPlan(unscheduledOverride){
+    const tasksById=new Map(data.tasks.map(t=>[t.id,t]));
+    const assignments=planSettings.assignments||[];
+    const today=planToday();
+    const grouped={};assignments.forEach(a=>(grouped[a.date]??=[]).push(a));
+    const totalMins=assignments.reduce((n,a)=>n+(a.endMin-a.startMin),0);
+    const doneIds=new Set(data.tasks.filter(t=>t.done).map(t=>t.id));
+    const completedBlocks=assignments.filter(a=>doneIds.has(a.taskId)).length;
+    const schedule=$("#smartplan-schedule");
+    if(schedule){
+      const days=Array.from({length:7},(_,i)=>plusDays(today,i));
+      schedule.innerHTML=days.map(day=>{const items=(grouped[day]||[]).sort((a,b)=>a.startMin-b.startMin);return '<section class="smartplan-day"><div class="smartplan-day-head"><strong>'+new Date(day+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"})+'</strong><span>'+items.length+' block(s)</span></div>'+(items.length?items.map(a=>'<div class="smartplan-block priority-'+esc(a.priority)+'"><span class="smartplan-block-time">'+fromMinutes(a.startMin)+'–'+fromMinutes(a.endMin)+'</span><span class="smartplan-block-copy"><strong>'+esc(a.title)+'</strong><small>'+esc(a.timeMap||"Any time")+'</small></span></div>').join(""):'<p class="smartplan-empty">Open space · nothing scheduled</p>')+'</section>';}).join("");
+    }
+    const summary=$("#smartplan-summary");
+    if(summary){const unscheduled=unscheduledOverride||data.tasks.filter(t=>!t.done&&!assignments.some(a=>a.taskId===t.id));summary.innerHTML='<div><strong>'+assignments.length+' tasks placed · '+(totalMins/60).toFixed(1)+' hours planned</strong><span>'+(unscheduled.length?unscheduled.length+' task(s) need more time or a later deadline. ':'')+(completedBlocks?' '+completedBlocks+' scheduled task(s) completed.':'Review your week and adjust whenever duty or life changes.')+'</span></div><span class="smartplan-summary-mark">✳</span>';}
+    const board=$("#smartplan-board");
+    if(board){const groups=[["high","Do first"],["medium","Next"],["low","When there's room"]];board.innerHTML=groups.map(([priority,label])=>'<section class="priority-lane"><div class="priority-lane-head"><strong>'+label+'</strong><span>'+data.tasks.filter(t=>!t.done&&(t.priority||"medium")===priority).length+'</span></div>'+data.tasks.filter(t=>!t.done&&(t.priority||"medium")===priority).map(t=>'<div class="priority-task"><strong>'+esc(t.title)+'</strong><small>'+esc(t.dueDate?"Due "+new Date(t.dueDate+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}):"Flexible deadline")+'</small><select data-priority-task="'+t.id+'" aria-label="Change priority"><option value="high" '+(priority==="high"?"selected":"")+'>High</option><option value="medium" '+(priority==="medium"?"selected":"")+'>Medium</option><option value="low" '+(priority==="low"?"selected":"")+'>Low</option></select></div>').join("")||'<p class="smartplan-empty">Nothing here.</p>'+'</section>').join("");board.querySelectorAll("[data-priority-task]").forEach(sel=>sel.addEventListener("change",()=>{const task=data.tasks.find(t=>t.id===Number(sel.dataset.priorityTask));if(task){task.priority=sel.value;persist();renderSmartPlan();}});}
+  }
+  hydratePlanSettings();
+  $("#smartplan-run").addEventListener("click",generateSmartSchedule);
+  ["plan-day-start","plan-day-end","plan-daily-budget","map-deep-start","map-deep-end","map-admin-start","map-admin-end","map-personal-start","map-personal-end"].forEach(id=>$("#"+id).addEventListener("change",()=>{collectPlanSettings();}));
+  renderSmartPlan();
 
   // Voice-first capture: browser speech recognition plus local, review-before-save suggestions.
   let pendingVoiceItems=[];
