@@ -224,9 +224,23 @@
           <div class="calendar-connect-controls"><input id="google-client-id" type="text" placeholder="Google OAuth Client ID" aria-label="Google OAuth Client ID"><button class="new-button" id="google-connect">Connect Google</button></div>
           <small class="calendar-help">Create a Web application OAuth client in Google Cloud, enable Google Calendar API, and add <code>https://iamnoob1136.github.io</code> as an authorised JavaScript origin. The client ID is public; never paste a client secret here.</small>
         </div>
-        <div class="calendar-layout">
-          <div class="panel calendar-month-panel"><div class="calendar-month-head"><button class="round-arrow" id="calendar-prev">‹</button><strong id="calendar-month-label"></strong><button class="round-arrow" id="calendar-next">›</button><button class="calendar-today" id="calendar-today">Today</button></div><div class="calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="calendar-grid" id="calendar-grid"></div></div>
-          <div class="panel calendar-agenda-panel"><div class="calendar-agenda-head"><div><div class="eyebrow">SELECTED DAY</div><h3 id="calendar-selected-label">Today</h3></div><span class="today-tag" id="calendar-event-count">0 EVENTS</span></div><div id="calendar-agenda" class="calendar-agenda"></div></div>
+        <div class="teamup-calendar-shell">
+          <aside class="panel teamup-sidebar">
+            <div class="teamup-mini-head"><strong id="calendar-mini-label">Month</strong><div><button class="round-arrow" id="calendar-mini-prev" aria-label="Previous month">‹</button><button class="round-arrow" id="calendar-mini-next" aria-label="Next month">›</button></div></div>
+            <div class="teamup-mini-weekdays"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+            <div class="teamup-mini-grid" id="calendar-mini-grid"></div>
+            <div class="teamup-sidebar-section"><div class="teamup-sidebar-title">CALENDARS <span>⌄</span></div><label class="teamup-filter"><input type="checkbox" id="calendar-filter-google" checked><i class="calendar-filter-dot google"></i> Google Calendar</label><label class="teamup-filter"><input type="checkbox" id="calendar-filter-pebble" checked><i class="calendar-filter-dot pebble"></i> Pebble+ tasks</label><div class="teamup-legend"><span><i class="calendar-filter-dot study"></i> Study</span><span><i class="calendar-filter-dot work"></i> Work / internship</span><span><i class="calendar-filter-dot personal"></i> Personal</span><span><i class="calendar-filter-dot fitness"></i> Fitness</span></div></div>
+            <div class="teamup-sidebar-note"><strong>A little structure.</strong><p>Make room for what matters, and leave room for life.</p></div>
+          </aside>
+          <div class="teamup-main">
+            <div class="teamup-toolbar">
+              <div class="teamup-toolbar-left"><button class="round-arrow" id="calendar-prev" aria-label="Previous period">‹</button><button class="round-arrow" id="calendar-today">Today</button><button class="round-arrow" id="calendar-next" aria-label="Next period">›</button><strong id="calendar-month-label"></strong></div>
+              <div class="teamup-view-switch" role="group" aria-label="Calendar view"><button class="selected" data-calendar-view="month">Month</button><button data-calendar-view="4weeks">4 weeks</button><button data-calendar-view="agenda">Agenda</button></div>
+            </div>
+            <div class="teamup-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+            <div class="teamup-board" id="calendar-grid"></div>
+            <div class="teamup-agenda-drawer"><div class="calendar-agenda-head"><div><div class="eyebrow">SELECTED DAY</div><h3 id="calendar-selected-label">Today</h3></div><span class="today-tag" id="calendar-event-count">0 EVENTS</span></div><div id="calendar-agenda" class="calendar-agenda"></div></div>
+          </div>
         </div>
         <form class="panel calendar-event-form hidden" id="calendar-event-form">
           <div class="panel-heading"><div><div class="eyebrow">MAKE IT HAPPEN</div><h3 id="calendar-form-title">New calendar event</h3></div><button type="button" class="task-action" id="calendar-form-close">Close</button></div>
