@@ -207,6 +207,12 @@
 
       <section class="content hidden" id="view-tasks">
         <div class="page-heading"><div><div class="eyebrow">ONE STEP AT A TIME</div><h1>Your <em>tasks.</em></h1><p class="subheading">Get it out of your head and into your day.</p></div><button class="new-button" id="tasks-add">＋ New task</button></div>
+        <div class="panel voice-capture-panel" id="voice-capture">
+          <div class="voice-capture-head"><div><div class="eyebrow">SAY IT, WE WILL SHAPE IT</div><h3>Talk to Pebble</h3><p>Say a simple task or tell Pebble what you want to start. Review the suggested steps before adding anything.</p></div><span class="voice-orb">✦</span></div>
+          <div class="voice-capture-controls"><textarea id="voice-command" rows="2" placeholder="Try: I want to read five pages today… or I am thinking of starting painting."></textarea><button class="icon-button voice-mic" id="voice-mic" type="button" aria-label="Start voice input" title="Speak"><span>🎙</span></button><button class="new-button" id="voice-build" type="button">Make a plan</button></div>
+          <p class="voice-status" id="voice-status" aria-live="polite">Voice input works in browsers that support speech recognition. You can always type instead.</p>
+          <div class="voice-preview hidden" id="voice-preview"></div>
+        </div>
         <div class="filter-row"><button class="filter-chip selected" data-filter="all">All tasks</button><button class="filter-chip" data-filter="open">To do</button><button class="filter-chip" data-filter="done">Completed</button></div>
         <div class="panel full-list" id="all-task-list"></div>
       </section>
