@@ -425,3 +425,12 @@ body.dark .library-card-link{color:#b4d1b3}
 .teamup-event-bar{cursor:grab;touch-action:pan-y}
 .teamup-event-bar:active{cursor:grabbing}
 .teamup-event-bar.dragging{opacity:.4}
+
+
+/* Daily timeline drag-and-drop affordance */
+.timeline-row[draggable="true"]{cursor:grab;transition:background .15s,opacity .15s,transform .15s;border-radius:12px}
+.timeline-row[draggable="true"]:hover .timeline-event{border-color:var(--green);transform:translateX(2px)}
+.timeline-row.timeline-dragging{opacity:.38;cursor:grabbing}
+.timeline-row.timeline-drop-target .timeline-event{border:1px dashed var(--green-dark);background:var(--green-pale);transform:translateX(3px)}
+.timeline-row .timeline-event{transition:background .15s,border-color .15s,transform .15s}
+@media(hover:none){.timeline-row[draggable="true"]{cursor:default}}
