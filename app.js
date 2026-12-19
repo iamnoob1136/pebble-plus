@@ -333,12 +333,28 @@
     if(!response.ok)throw new Error(result.error?.message||"Google Calendar request failed ("+response.status+").");
     return result;
   }
+  let calendarView="month";
   function calendarRange(){
     const first=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1);
-    const last=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0);
     const start=new Date(first);start.setDate(start.getDate()-start.getDay());
-    const end=new Date(last);end.setDate(end.getDate()+(6-end.getDay())+1);
+    const end=new Date(start);end.setDate(end.getDate()+42);
     return{start:start.toISOString(),end:end.toISOString()};
+  }
+  function calendarAddDays(date,days){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+days);return localDateKey(d);}
+  function calendarEventEndDate(e){const raw=e.end?.date||e.end?.dateTime||googleEventDate(e);if(e.end?.date)return calendarAddDays(raw,-1);return raw.slice(0,10);}
+  function calendarEventColor(e){
+    const text=(e.summary||"").toLowerCase();
+    if(/study|revision|micro|mcq|read|exam|lecture/.test(text))return "study";
+    if(/intern|hospital|clinic|ward|duty|work|meeting/.test(text))return "work";
+    if(/gym|workout|badminton|run|walk|fitness|yoga/.test(text))return "fitness";
+    if(/personal|family|friend|birthday|dinner|break/.test(text))return "personal";
+    return "google";
+  }
+  function calendarBoardItems(){
+    const items=[];
+    if($("#calendar-filter-google")?.checked!==false)googleEvents.forEach(e=>items.push({id:e.id,title:e.summary||"(No title)",start:googleEventDate(e),end:calendarEventEndDate(e),time:googleEventTime(e),kind:"google",color:calendarEventColor(e),event:e}));
+    if($("#calendar-filter-pebble")?.checked!==false)data.tasks.filter(t=>!t.done&&t.dueDate).forEach(t=>items.push({id:"task-"+t.id,title:t.title,start:t.dueDate,end:t.dueDate,time:"All day",kind:"task",color:"pebble"}));
+    return items;
   }
   async function syncGoogleCalendar(){
     if(!googleAccessToken)return;
@@ -367,22 +383,44 @@
     tokenClient.requestAccessToken({prompt:googleAccessToken?"":"consent"});
   }
   function renderCalendar(){
-    const grid=$("#calendar-grid");if(!grid)return;
+    const board=$("#calendar-grid");if(!board)return;
     const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();
     $("#calendar-month-label").textContent=calendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+    $("#calendar-mini-label").textContent=calendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
     $("#calendar-selected-label").textContent=new Date(selectedCalendarDate+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
-    const offset=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate(),cells=[];
-    for(let i=0;i<42;i++){
-      const day=i-offset+1,date=new Date(year,month,day),key=localDateKey(date),inMonth=day>0&&day<=days;
-      const count=googleEvents.filter(e=>googleEventDate(e)===key).length;
-      cells.push('<button class="calendar-day '+(inMonth?"":"outside-month")+' '+(key===selectedCalendarDate?"selected":"")+' '+(key===localDateKey(new Date())?"is-today":"")+'" data-calendar-day="'+key+'"><span>'+date.getDate()+'</span>'+(count?'<i class="calendar-day-dot">'+(count>9?"9+":count)+'</i>':"")+'</button>');
+    const today=localDateKey(new Date()),first=new Date(year,month,1),boardStart=new Date(first);boardStart.setDate(boardStart.getDate()-boardStart.getDay());
+    const rows=calendarView==="4weeks"?4:6,items=calendarBoardItems();
+    const miniOffset=first.getDay(),miniDays=new Date(year,month+1,0).getDate();
+    $("#calendar-mini-grid").innerHTML=Array.from({length:42},(_,i)=>{const day=i-miniOffset+1,d=new Date(year,month,day),key=localDateKey(d),inside=day>0&&day<=miniDays;return '<button class="teamup-mini-day '+(inside?"":"outside")+' '+(key===selectedCalendarDate?"selected":"")+' '+(key===today?"today":"")+'" data-mini-date="'+key+'">'+d.getDate()+'</button>';}).join("");
+    $("#calendar-mini-grid").querySelectorAll("[data-mini-date]").forEach(b=>b.onclick=()=>{selectedCalendarDate=b.dataset.miniDate;calendarMonth=new Date(selectedCalendarDate+"T12:00:00");renderCalendar();});
+    const rowsHtml=[];
+    for(let week=0;week<rows;week++){
+      const weekStart=new Date(boardStart);weekStart.setDate(weekStart.getDate()+week*7);
+      const weekKey=localDateKey(weekStart);
+      const dates=Array.from({length:7},(_,i)=>calendarAddDays(weekKey,i));
+      const weekItems=items.filter(e=>e.start<=dates[6]&&e.end>=dates[0]).sort((a,b)=>a.start.localeCompare(b.start)||b.end.localeCompare(a.end));
+      const lanes=[];
+      const bars=weekItems.map(e=>{
+        const startIndex=Math.max(0,dates.indexOf(e.start)>=0?dates.indexOf(e.start):e.start<dates[0]?0:6);
+        const endIndex=Math.min(6,dates.indexOf(e.end)>=0?dates.indexOf(e.end):e.end>dates[6]?6:0);
+        let lane=0;while(lanes[lane]!==undefined&&lanes[lane]>=startIndex)lane++;
+        lanes[lane]=endIndex;
+        const label=(e.start<dates[0]?"‹ ":"")+(e.title||"")+(e.end>dates[6]?" ›":"");
+        return '<button class="teamup-event-bar '+e.color+'" style="grid-column:'+(startIndex+1)+'/'+(Math.max(startIndex+1,endIndex+2))+';grid-row:'+(lane+2)+'" data-board-event="'+esc(e.id)+'" data-board-kind="'+e.kind+'" title="'+esc(e.title)+'">'+esc(label)+'</button>';
+      }).join("");
+      const dayButtons=dates.map(key=>{const d=new Date(key+"T12:00:00"),inMonth=d.getMonth()===month;return '<button class="teamup-date-cell '+(inMonth?"":"outside")+' '+(key===today?"today":"")+' '+(key===selectedCalendarDate?"selected":"")+'" data-calendar-day="'+key+'"><span>'+d.getDate()+'</span></button>';}).join("");
+      rowsHtml.push('<div class="teamup-week-row"><div class="teamup-week-content" style="--event-lanes:'+Math.max(1,lanes.length)+'">'+dayButtons+bars+'</div></div>');
     }
-    grid.innerHTML=cells.join("");
-    grid.querySelectorAll("[data-calendar-day]").forEach(b=>b.onclick=()=>{selectedCalendarDate=b.dataset.calendarDay;renderCalendar();});
+    board.innerHTML=rowsHtml.join("");
+    board.classList.toggle("agenda-view",calendarView==="agenda");
+    board.classList.toggle("four-week-view",calendarView==="4weeks");
+    board.querySelectorAll("[data-calendar-day]").forEach(b=>b.onclick=()=>{selectedCalendarDate=b.dataset.calendarDay;renderCalendar();});
+    board.querySelectorAll("[data-board-event]").forEach(b=>b.onclick=()=>{if(b.dataset.boardKind==="google")editGoogleEvent(b.dataset.boardEvent);else go("tasks");});
+    $$(".teamup-view-switch [data-calendar-view]").forEach(b=>b.classList.toggle("selected",b.dataset.calendarView===calendarView));
     const events=googleEvents.filter(e=>googleEventDate(e)===selectedCalendarDate).sort((a,b)=>(a.start?.dateTime||a.start?.date||"").localeCompare(b.start?.dateTime||b.start?.date||""));
-    $("#calendar-event-count").textContent=events.length+" EVENT"+(events.length===1?"":"S");
-    $("#calendar-agenda").innerHTML=events.map(e=>'<article class="calendar-event-item"><div class="calendar-event-time">'+esc(googleEventTime(e))+(googleEventEnd(e)?" – "+esc(googleEventEnd(e)):"")+'</div><div class="calendar-event-info"><strong>'+esc(e.summary||"(No title)")+'</strong><p>'+esc(e.description||e.location||"Google Calendar event")+'</p></div><div class="calendar-event-actions"><button class="task-action" data-calendar-edit="'+esc(e.id)+'">Edit</button><button class="task-action" data-calendar-delete="'+esc(e.id)+'">×</button></div></article>').join("")||'<div class="empty-state"><strong>No events on this day</strong>'+(googleAccessToken?"A little open space in your calendar.":"Connect Google Calendar to load your events.")+'</div>';
-    grid.querySelectorAll("[data-calendar-edit]").forEach(()=>{});
+    const tasks=data.tasks.filter(t=>!t.done&&t.dueDate===selectedCalendarDate);
+    $("#calendar-event-count").textContent=(events.length+tasks.length)+" ITEMS";
+    $("#calendar-agenda").innerHTML=[...events.map(e=>'<article class="calendar-event-item"><div class="calendar-event-time">'+esc(googleEventTime(e))+(googleEventEnd(e)?" – "+esc(googleEventEnd(e)):"")+'</div><div class="calendar-event-info"><strong>'+esc(e.summary||"(No title)")+'</strong><p>'+esc(e.description||e.location||"Google Calendar event")+'</p></div><div class="calendar-event-actions"><button class="task-action" data-calendar-edit="'+esc(e.id)+'">Edit</button><button class="task-action" data-calendar-delete="'+esc(e.id)+'">×</button></div></article>'),...tasks.map(t=>'<article class="calendar-event-item"><div class="calendar-event-time">Due today</div><div class="calendar-event-info"><strong>'+esc(t.title)+'</strong><p>Pebble+ task · '+esc(t.priority||"medium")+' priority</p></div></article>')].join("")||'<div class="empty-state"><strong>No events on this day</strong>'+(googleAccessToken?"A little open space in your calendar.":"Connect Google Calendar to load your events.")+'</div>';
     $("#calendar-agenda").querySelectorAll("[data-calendar-edit]").forEach(b=>b.onclick=()=>editGoogleEvent(b.dataset.calendarEdit));
     $("#calendar-agenda").querySelectorAll("[data-calendar-delete]").forEach(b=>b.onclick=()=>deleteGoogleEvent(b.dataset.calendarDelete));
   }
