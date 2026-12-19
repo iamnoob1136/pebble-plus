@@ -112,6 +112,7 @@
     $("#goals-grid").innerHTML=data.goals.map(g=>'<article class="goal-card"><div class="eyebrow">A THING THAT MATTERS</div><h3>'+esc(g.title)+'</h3><p>'+esc(g.detail||"")+'</p><strong>'+(g.progress==null?"Not tracked yet":Number(g.progress)+"%")+'</strong><div class="goal-progress"><i style="width:'+Math.max(0,Math.min(100,Number(g.progress||0)))+'%"></i></div></article>').join("")||empty("Dream a little","Add a goal to give your next steps direction.");
     bindChecks();
     renderMomentum();
+    renderSmartPlan();
   }
   function empty(title,desc){return '<div class="empty-state"><strong>'+title+'</strong>'+desc+'</div>';}
   function taskHTML(t){const due=t.dueDate?new Date(t.dueDate+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}):"";return '<div class="task-row"><button class="check-button '+(t.done?"checked":"") +'" data-task="'+t.id+'" aria-label="Toggle task">'+(t.done?"✓":"") +'</button><span class="task-title '+(t.done?"completed":"") +'">'+esc(t.title)+'</span><span class="task-meta">'+esc(due?"Due "+due:(t.time||""))+'</span><i class="priority-dot '+esc(t.priority||"medium")+'"></i><span class="task-actions"><button class="task-action" data-edit-task="'+t.id+'" aria-label="Edit task">Edit</button><button class="task-action" data-delete-task="'+t.id+'" aria-label="Delete task">×</button></span></div>';}
