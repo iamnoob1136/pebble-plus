@@ -23,6 +23,7 @@
         <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Overview</button>
         <button class="nav-item" data-view="planner"><span class="nav-icon">▦</span>My day</button>
         <button class="nav-item" data-view="calendar"><span class="nav-icon">▣</span>Calendar</button>
+        <button class="nav-item" data-view="smartplan"><span class="nav-icon">◷</span>Smart plan</button>
         <button class="nav-item" data-view="tasks"><span class="nav-icon">☷</span>Tasks <span class="nav-count" id="task-count">0</span></button>
         <button class="nav-item" data-view="habits"><span class="nav-icon">✳</span>Habits</button>
         <button class="nav-item" data-view="focus"><span class="nav-icon">◷</span>Focus</button>
@@ -138,6 +139,36 @@
       </section>
 
 
+
+      <section class="content hidden" id="view-smartplan">
+        <div class="page-heading"><div><div class="eyebrow">MAKE TIME FOR WHAT MATTERS</div><h1>Your <em>smart plan.</em></h1><p class="subheading">Turn your open tasks into a realistic week, with room for real life.</p></div><button class="new-button" id="smartplan-run">↻ Build my schedule</button></div>
+        <div class="smartplan-settings-grid">
+          <article class="panel smartplan-settings">
+            <div class="panel-heading"><div><div class="eyebrow">YOUR AVAILABLE TIME</div><h3>Planning window</h3></div><span class="smartplan-icon">◷</span></div>
+            <div class="smartplan-controls">
+              <label>Start<input id="plan-day-start" type="time" value="09:00"></label>
+              <label>Finish<input id="plan-day-end" type="time" value="21:00"></label>
+              <label>Daily task budget (hours)<input id="plan-daily-budget" type="number" min="1" max="12" step="0.5" value="6"></label>
+            </div>
+            <p class="muted">Set a window that fits around your actual duty roster. Pebble will not assume your hospital hours.</p>
+          </article>
+          <article class="panel smartplan-settings">
+            <div class="panel-heading"><div><div class="eyebrow">TIME MAPS</div><h3>When different work fits</h3></div><span class="smartplan-icon">⌁</span></div>
+            <div class="time-map-list">
+              <label><span><i class="time-map-dot deep"></i>Deep work</span><input id="map-deep-start" type="time" value="09:00"><b>to</b><input id="map-deep-end" type="time" value="12:00"></label>
+              <label><span><i class="time-map-dot admin"></i>Admin / light tasks</span><input id="map-admin-start" type="time" value="12:00"><b>to</b><input id="map-admin-end" type="time" value="17:00"></label>
+              <label><span><i class="time-map-dot personal"></i>Personal / movement</span><input id="map-personal-start" type="time" value="17:00"><b>to</b><input id="map-personal-end" type="time" value="21:00"></label>
+            </div>
+            <p class="muted">Tasks can use any time, or prefer one of these maps.</p>
+          </article>
+        </div>
+        <div class="smartplan-summary" id="smartplan-summary"><div><strong>Ready when you are.</strong><span>Build a schedule from your unfinished tasks.</span></div><span class="smartplan-summary-mark">✳</span></div>
+        <div class="smartplan-columns">
+          <article class="panel smartplan-calendar-panel"><div class="panel-heading"><div><div class="eyebrow">NEXT SEVEN DAYS</div><h3>Suggested time blocks</h3></div><span class="today-tag">AUTO-PLANNED</span></div><div id="smartplan-schedule" class="smartplan-schedule"><div class="empty-state"><strong>No schedule yet</strong>Choose your availability and build your schedule.</div></div></article>
+          <article class="panel smartplan-board-panel"><div class="panel-heading"><div><div class="eyebrow">WHAT MATTERS FIRST</div><h3>Priority board</h3></div><span class="smartplan-icon">↗</span></div><div id="smartplan-board" class="smartplan-board"></div></article>
+        </div>
+        <p class="smartplan-footnote">Suggested blocks are saved locally in this browser. Google Calendar events are treated as busy time when available. Pebble never moves or edits your Google Calendar events automatically.</p>
+      </section>
 
       <section class="content hidden" id="view-momentum">
         <div class="page-heading"><div><div class="eyebrow">A FRIENDLIER WAY TO GET THINGS DONE</div><h1>Find your <em>momentum.</em></h1><p class="subheading">Less pressure. Smaller steps. A way back in when you drift.</p></div><span class="today-tag">ADHD-FRIENDLY TOOLS</span></div>
