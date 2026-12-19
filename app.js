@@ -114,7 +114,7 @@
     renderMomentum();
   }
   function empty(title,desc){return '<div class="empty-state"><strong>'+title+'</strong>'+desc+'</div>';}
-  function taskHTML(t){return '<div class="task-row"><button class="check-button '+(t.done?"checked":"")+'" data-task="'+t.id+'" aria-label="Toggle task">'+(t.done?"✓":"")+'</button><span class="task-title '+(t.done?"completed":"")+'">'+esc(t.title)+'</span><span class="task-meta">'+esc(t.time||"")+'</span><i class="priority-dot '+esc(t.priority||"medium")+'"></i><span class="task-actions"><button class="task-action" data-edit-task="'+t.id+'" aria-label="Edit task">Edit</button><button class="task-action" data-delete-task="'+t.id+'" aria-label="Delete task">×</button></span></div>';}
+  function taskHTML(t){const due=t.dueDate?new Date(t.dueDate+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}):"";return '<div class="task-row"><button class="check-button '+(t.done?"checked":"") +'" data-task="'+t.id+'" aria-label="Toggle task">'+(t.done?"✓":"") +'</button><span class="task-title '+(t.done?"completed":"") +'">'+esc(t.title)+'</span><span class="task-meta">'+esc(due?"Due "+due:(t.time||""))+'</span><i class="priority-dot '+esc(t.priority||"medium")+'"></i><span class="task-actions"><button class="task-action" data-edit-task="'+t.id+'" aria-label="Edit task">Edit</button><button class="task-action" data-delete-task="'+t.id+'" aria-label="Delete task">×</button></span></div>';}
   function habitHTML(h){return '<div class="habit-row"><span class="habit-emoji">'+esc(h.emoji)+'</span><span class="habit-name">'+esc(h.name)+'</span><button class="check-button '+(h.done?"checked":"")+'" data-habit="'+h.id+'">'+(h.done?"✓":"")+'</button></div>';}
   function bindChecks(){
     $$("[data-task]").forEach(b=>b.onclick=()=>{const t=data.tasks.find(x=>x.id===Number(b.dataset.task));if(t){t.done=!t.done;persist();render();}});
@@ -141,6 +141,74 @@
   function closeModal(){backdrop.classList.add("hidden");}
   $("#modal-close").onclick=closeModal;$("#modal-cancel").onclick=closeModal;backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeModal();});
   $("#quick-add").onclick=()=>openModal("task");$("#add-task-inline").onclick=()=>openModal("task");$("#tasks-add").onclick=()=>openModal("task");$("#planner-add").onclick=()=>openModal("event");$("#habit-add").onclick=()=>openModal("habit");$("#note-add").onclick=()=>openModal("note");$("#goal-add").onclick=()=>openModal("goal");
+
+
+  // Voice-first capture: browser speech recognition plus local, review-before-save suggestions.
+  let pendingVoiceItems=[];
+  const voiceInput=$("#voice-command"),voicePreview=$("#voice-preview"),voiceStatus=$("#voice-status");
+  const localISODate=(date)=>{const d=new Date(date.getTime()-date.getTimezoneOffset()*60000);return d.toISOString().slice(0,10);};
+  const addDays=(date,days)=>{const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+days);return localISODate(d);};
+  const numberWords={one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10",eleven:"11",twelve:"12",fifteen:"15",twenty:"20",thirty:"30"};
+  function cleanVoiceText(value){return value.toLowerCase().replace(/[.,!?]/g," ").replace(/\\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty)\\b/g,w=>numberWords[w]).replace(/\\s+/g," ").trim();}
+  function makeVoiceSuggestions(raw){
+    const text=cleanVoiceText(raw),today=localISODate(new Date());
+    if(!text)return [];
+    const painting=/paint|painting|watercolou?r|acrylic/.test(text);
+    const learning=/learn|start|begin|try|take up|thinking of/.test(text);
+    if(painting&&learning){
+      const steps=[
+        ["Choose a medium and a beginner-friendly subject",0],
+        ["Gather basic supplies: paper or canvas, paints, brushes and water cup",1],
+        ["Set up a small, comfortable painting space",2],
+        ["Follow one beginner tutorial and practise basic strokes",3],
+        ["Finish one small painting and note what to try next",6]
+      ];
+      return steps.map(([title,offset])=>({title,dueDate:addDays(today,offset),priority:offset===0?"high":"medium"}));
+    }
+    const qty=text.match(/\\b(\\d+)\\s*(pages?|chapters?|minutes?|mins?|hours?|questions?|mcqs?|words?|items?|sets?)\\b/);
+    if(qty){
+      const unit=qty[2].replace(/s$/,"");
+      let action=text.replace(/^(i want to |i need to |i should |please |can you add |add |remind me to |i will |i'll )/,"");
+      action=action.replace(/\\b(today|tonight|this evening|before bed|please)\\b/g,"").trim();
+      action=action.charAt(0).toUpperCase()+action.slice(1);
+      return [{title:action,dueDate:today,priority:"medium"}];
+    }
+    let action=text.replace(/^(i want to |i need to |i should |please |can you add |add |remind me to |i will |i'll |today i want to )/,"").replace(/\\b(today|tonight|please)\\b/g,"").trim();
+    if(action.length>2)return [{title:action.charAt(0).toUpperCase()+action.slice(1),dueDate:today,priority:"medium"}];
+    return [];
+  }
+  function renderVoicePreview(){
+    if(!pendingVoiceItems.length){voicePreview.classList.add("hidden");voicePreview.innerHTML="";return;}
+    const isPlan=pendingVoiceItems.length>1;
+    voicePreview.classList.remove("hidden");
+    voicePreview.innerHTML=`<div class="voice-preview-head"><div><strong>${isPlan?"Suggested starter plan":"Suggested task"}</strong><p>${isPlan?"Review the steps and target dates. Nothing is saved until you confirm.":"Check the wording and due date before adding it."}</p></div><span class="voice-review-tag">REVIEW</span></div><div class="voice-step-list">${pendingVoiceItems.map((item,i)=>`<label class="voice-step"><input type="checkbox" data-voice-item="${i}" checked><span><strong>${i+1}. ${esc(item.title)}</strong><small>Due ${new Date(item.dueDate+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</small></span></label>`).join("")}</div><div class="voice-preview-actions"><button class="cancel-button" id="voice-discard" type="button">Discard</button><button class="new-button" id="voice-confirm" type="button">Add ${isPlan?"steps":"task"} to Tasks</button></div>`;
+    voicePreview.querySelectorAll("[data-voice-item]").forEach(box=>box.addEventListener("change",()=>{pendingVoiceItems[Number(box.dataset.voiceItem)].include=box.checked;}));
+    $("#voice-discard").onclick=()=>{pendingVoiceItems=[];renderVoicePreview();voiceStatus.textContent="No changes made.";};
+    $("#voice-confirm").onclick=()=>{
+      const chosen=pendingVoiceItems.filter(item=>item.include!==false);
+      if(!chosen.length){toast("Select at least one step.");return;}
+      chosen.forEach(item=>data.tasks.unshift({id:nextId(data.tasks),title:item.title,priority:item.priority||"medium",time:"",dueDate:item.dueDate,done:false}));
+      persist();pendingVoiceItems=[];renderVoicePreview();render();voiceStatus.textContent=chosen.length+" item(s) added. You can edit them in Tasks.";toast(chosen.length+" item(s) added to Tasks.");
+    };
+  }
+  $("#voice-build").addEventListener("click",()=>{
+    const raw=voiceInput.value.trim();
+    if(!raw){voiceStatus.textContent="Type a thought or use the microphone first.";voiceInput.focus();return;}
+    pendingVoiceItems=makeVoiceSuggestions(raw).map(item=>({...item,include:true}));
+    if(!pendingVoiceItems.length){voiceStatus.textContent="I could not turn that into a clear task yet. Try saying what you want to do and how much.";return;}
+    renderVoicePreview();voiceStatus.textContent="Review the suggestion below. Nothing has been saved yet.";
+  });
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SpeechRecognition){
+    const recognition=new SpeechRecognition();recognition.lang="en-IN";recognition.interimResults=false;recognition.maxAlternatives=1;
+    recognition.onstart=()=>{voiceStatus.textContent="Listening… speak naturally.";$("#voice-mic").classList.add("is-listening");};
+    recognition.onresult=e=>{voiceInput.value=e.results[0][0].transcript;voiceStatus.textContent="Got it. Review the words, then choose Make a plan.";};
+    recognition.onerror=e=>{voiceStatus.textContent=e.error==="not-allowed"?"Microphone permission was blocked. Allow microphone access or type instead.":"Voice input stopped. You can type your thought instead.";};
+    recognition.onend=()=>$("#voice-mic").classList.remove("is-listening");
+    $("#voice-mic").addEventListener("click",()=>{try{recognition.start();}catch{voiceStatus.textContent="The microphone is already listening."; }});
+  }else{
+    $("#voice-mic").disabled=true;voiceStatus.textContent="Voice recognition is not supported in this browser. Type your thought instead, then choose Make a plan.";
+  }
 
   function updateTimer(){const m=Math.floor(remaining/60),s=remaining%60;$("#timer-display").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
   $$(".preset").forEach(b=>b.onclick=()=>{if(timer)return;$$(".preset").forEach(x=>x.classList.remove("active"));b.classList.add("active");focusMinutes=Number(b.dataset.minutes);remaining=focusMinutes*60;updateTimer();});
