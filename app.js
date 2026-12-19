@@ -102,9 +102,10 @@
     $("#home-task-list").innerHTML=data.tasks.slice(0,5).map(taskHTML).join("")||empty("Nothing on your list yet","Add one small thing to get started.");
     $("#home-habit-list").innerHTML=data.habits.slice(0,5).map(habitHTML).join("")||empty("No habits yet","Add a habit you'd like to nurture.");
     $("#all-task-list").innerHTML=(data.tasks.filter(t=>taskFilter==="all"||(taskFilter==="done"?t.done:!t.done)).map(taskHTML).join(""))||empty("A clear little space","There are no tasks in this view.");
-    const localTimeline=data.events.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(e=>'<div class="timeline-row"><div class="timeline-time">'+esc(e.time)+'</div><div class="timeline-event"><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail||"")+'</p></div></div>').join("");
-    const todaysGoogle=googleEvents.filter(e=>googleEventDate(e)===localDateKey(new Date())).map(e=>'<div class="timeline-row"><div class="timeline-time">'+esc(googleEventTime(e))+'</div><div class="timeline-event google-timeline-event"><strong>'+esc(e.summary||"(No title)")+'</strong><p>Google Calendar</p></div></div>').join("");
+    const localTimeline=data.events.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(e=>'<div class="timeline-row" draggable="true" data-timeline-kind="local" data-timeline-id="'+e.id+'"><div class="timeline-time">'+esc(e.time)+'</div><div class="timeline-event"><strong>'+esc(e.title)+'</strong><p>'+esc(e.detail||"")+'</p></div></div>').join("");
+    const todaysGoogle=googleEvents.filter(e=>googleEventDate(e)===localDateKey(new Date())).map(e=>'<div class="timeline-row" draggable="true" data-timeline-kind="google" data-timeline-id="'+esc(e.id)+'"><div class="timeline-time">'+esc(googleEventTime(e))+'</div><div class="timeline-event google-timeline-event"><strong>'+esc(e.summary||"(No title)")+'</strong><p>Google Calendar</p></div></div>').join("");
     $("#timeline").innerHTML=localTimeline+todaysGoogle||empty("No plans just yet","Add an event to shape your day.");
+    bindTimelineDrag();
     $("#habit-cards").innerHTML=data.habits.map(h=>'<div class="habit-card"><span class="habit-emoji">'+esc(h.emoji)+'</span><div class="habit-card-main"><strong>'+esc(h.name)+'</strong><small>'+(h.done?"Completed today · lovely work":"A little progress, today")+'</small></div><button class="check-button '+(h.done?"checked":"")+'" data-habit="'+h.id+'">'+(h.done?"✓":"")+'</button></div>').join("")||empty("Start with one habit","Choose something small and meaningful.");
     $("#habit-summary-count").textContent=hd+" of "+ht;
     $("#habit-summary-progress").style.width=(ht?hd/ht*100:0)+"%";
@@ -114,6 +115,41 @@
     bindChecks();
     renderMomentum();
     renderSmartPlan();
+  }
+  function bindTimelineDrag(){
+    const rows=$$("#timeline [data-timeline-id]");
+    rows.forEach(row=>{
+      row.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",row.dataset.timelineKind+":"+row.dataset.timelineId);e.dataTransfer.effectAllowed="move";row.classList.add("timeline-dragging");});
+      row.addEventListener("dragend",()=>row.classList.remove("timeline-dragging"));
+      row.addEventListener("dragover",e=>{e.preventDefault();row.classList.add("timeline-drop-target");});
+      row.addEventListener("dragleave",()=>row.classList.remove("timeline-drop-target"));
+      row.addEventListener("drop",async e=>{
+        e.preventDefault();row.classList.remove("timeline-drop-target");
+        const [kind,...idParts]=e.dataTransfer.getData("text/plain").split(":");const id=idParts.join(":");
+        const targetKind=row.dataset.timelineKind,targetId=row.dataset.timelineId;
+        if(!id||id===targetId&&kind===targetKind)return;
+        const sourceTime=rows.find(x=>x.dataset.timelineKind===kind&&x.dataset.timelineId===id)?.querySelector(".timeline-time")?.textContent;
+        const targetTime=row.querySelector(".timeline-time")?.textContent;
+        if(!sourceTime||!targetTime)return;
+        try{
+          if(kind==="local"&&targetKind==="local"){
+            const a=data.events.find(x=>String(x.id)===id),b=data.events.find(x=>String(x.id)===targetId);if(!a||!b)return;
+            [a.time,b.time]=[b.time,a.time];persist();render();
+          }else if(kind==="local"){
+            const a=data.events.find(x=>String(x.id)===id);if(!a)return;a.time=targetTime;persist();render();
+          }else{
+            const ev=googleEvents.find(x=>x.id===id);if(!ev)return;
+            const current=new Date(ev.start.dateTime),parts=targetTime.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+            if(!parts){toast("Couldn't read that time.");return;}
+            let hour=Number(parts[1]),minute=Number(parts[2]);if(parts[3])hour=hour%12+(parts[3].toUpperCase()==="PM"?12:0);
+            const oldDuration=new Date(ev.end.dateTime)-current,nextStart=new Date(current);nextStart.setHours(hour,minute,0,0);
+            const nextEnd=new Date(nextStart.getTime()+oldDuration),tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
+            await googleApi("calendars/primary/events/"+encodeURIComponent(id),"PATCH",{start:{dateTime:nextStart.toISOString(),timeZone:tz},end:{dateTime:nextEnd.toISOString(),timeZone:tz}});
+            await syncGoogleCalendar();render();toast("Event rescheduled.");
+          }
+        }catch(error){toast("Couldn't move this event: "+error.message);}
+      });
+    });
   }
   function empty(title,desc){return '<div class="empty-state"><strong>'+title+'</strong>'+desc+'</div>';}
   function taskHTML(t){const due=t.dueDate?new Date(t.dueDate+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"}):"";return '<div class="task-row"><button class="check-button '+(t.done?"checked":"") +'" data-task="'+t.id+'" aria-label="Toggle task">'+(t.done?"✓":"") +'</button><span class="task-title '+(t.done?"completed":"") +'">'+esc(t.title)+'</span><span class="task-meta">'+esc(due?"Due "+due:(t.time||""))+'</span><i class="priority-dot '+esc(t.priority||"medium")+'"></i><span class="task-actions"><button class="task-action" data-edit-task="'+t.id+'" aria-label="Edit task">Edit</button><button class="task-action" data-delete-task="'+t.id+'" aria-label="Delete task">×</button></span></div>';}
