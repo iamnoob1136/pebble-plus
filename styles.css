@@ -345,7 +345,7 @@ body.dark .smartplan-day{background:#202027}body.dark .smartplan-block{backgroun
 .teamup-agenda-drawer{padding:16px 17px;border-top:1px solid var(--line);background:var(--surface)}
 .teamup-agenda-drawer .calendar-agenda-head h3{font:500 18px "Playfair Display"}
 .teamup-agenda-drawer .calendar-event-item{background:var(--surface-2)}
-.teamup-board.agenda-view{display:none}
+.teamup-board.agenda-view{display:none}.teamup-main.is-agenda-view>.teamup-weekdays{display:none}
 .teamup-main:has(.teamup-board.agenda-view) .teamup-agenda-drawer{border-top:0}
 body.dark .teamup-sidebar-note{background:#25252d}
 body.dark .teamup-view-switch button.selected{background:#303039;color:#f4f1ed}
