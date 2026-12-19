@@ -80,3 +80,10 @@ The feature design is informed by practical guidance from:
 - [NICE guideline NG87 — ADHD: diagnosis and management](https://www.nice.org.uk/guidance/ng87)
 
 These are optional self-management supports, not a diagnostic or treatment tool.
+
+
+## Smart planning (SkedPal-inspired)
+
+The **Smart plan** workspace adapts useful scheduling concepts: preferred-time maps, a daily time budget, deadline-aware scheduling across a seven-day horizon, and a priority board. Tasks can carry an estimated duration, deadline, priority and preferred time map. The scheduler places unfinished tasks into 15-minute-aligned slots and avoids overlapping Google Calendar events when those events have been loaded in the current session.
+
+This is a local-first scheduling assistant, not a full clone of SkedPal's proprietary AI scheduler. It does not edit Google Calendar events, infer hospital duty hours, or run background rescheduling while the app is closed. Users choose their own availability and rebuild the plan when commitments change. Smart plan settings and generated blocks are stored separately under `pebble-plus-smartplan-v1`; existing task, habit, note, goal, calendar and theme data are preserved.
