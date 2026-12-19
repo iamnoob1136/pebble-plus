@@ -384,7 +384,7 @@
   }
   async function moveCalendarItem(kind,id,newDate){
     if(kind==="task"){
-      const task=data.tasks.find(t=>String(t.id)===String(id));if(!task)return;
+      const task=data.tasks.find(t=>String(t.id)===String(id).replace(/^task-/,""));if(!task)return;
       task.dueDate=newDate;persist();renderCalendar();render();toast("Task moved.");return;
     }
     const event=googleEvents.find(e=>e.id===id);if(!event)return;
