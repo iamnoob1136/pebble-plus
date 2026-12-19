@@ -414,6 +414,7 @@
     board.innerHTML=rowsHtml.join("");
     board.classList.toggle("agenda-view",calendarView==="agenda");
     board.classList.toggle("four-week-view",calendarView==="4weeks");
+    board.closest(".teamup-main")?.classList.toggle("is-agenda-view",calendarView==="agenda");
     board.querySelectorAll("[data-calendar-day]").forEach(b=>b.onclick=()=>{selectedCalendarDate=b.dataset.calendarDay;renderCalendar();});
     board.querySelectorAll("[data-board-event]").forEach(b=>b.onclick=()=>{if(b.dataset.boardKind==="google")editGoogleEvent(b.dataset.boardEvent);else go("tasks");});
     $$(".teamup-view-switch [data-calendar-view]").forEach(b=>b.classList.toggle("selected",b.dataset.calendarView===calendarView));
