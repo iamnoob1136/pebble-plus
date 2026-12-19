@@ -405,3 +405,12 @@ body.dark .library-card-link{color:#b4d1b3}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .plan-capture{margin-bottom:16px}
 .plan-capture .voice-capture-panel{margin-bottom:0}
+
+
+/* Calendar rendering safety: reserve visible date rows even when a week has no events */
+.teamup-board{display:block!important;min-height:240px;background:var(--surface)}
+.teamup-week-row{display:block!important;min-height:62px}
+.teamup-week-content{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:30px repeat(var(--event-lanes,1),23px)!important;min-height:61px!important;position:relative}
+.teamup-date-cell{display:block!important;grid-row:1!important;min-height:28px}
+.teamup-event-bar{display:block;min-height:19px}
+.teamup-board.agenda-view{display:none!important}
