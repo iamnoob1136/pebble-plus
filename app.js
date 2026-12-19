@@ -382,6 +382,26 @@
     });
     tokenClient.requestAccessToken({prompt:googleAccessToken?"":"consent"});
   }
+  async function moveCalendarItem(kind,id,newDate){
+    if(kind==="task"){
+      const task=data.tasks.find(t=>String(t.id)===String(id));if(!task)return;
+      task.dueDate=newDate;persist();renderCalendar();render();toast("Task moved.");return;
+    }
+    const event=googleEvents.find(e=>e.id===id);if(!event)return;
+    const oldStart=googleEventDate(event),oldEnd=calendarEventEndDate(event);
+    const duration=Math.max(0,Math.round((new Date(oldEnd+"T12:00:00")-new Date(oldStart+"T12:00:00"))/86400000));
+    try{
+      let payload;
+      if(event.start?.date){
+        payload={start:{date:newDate},end:{date:calendarAddDays(newDate,duration+1)}};
+      }else{
+        const shift=new Date(newDate+"T12:00:00")-new Date(oldStart+"T12:00:00");
+        payload={start:{dateTime:new Date(new Date(event.start.dateTime).getTime()+shift).toISOString(),timeZone:event.start.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone},end:{dateTime:new Date(new Date(event.end.dateTime).getTime()+shift).toISOString(),timeZone:event.end.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone}};
+      }
+      await googleApi("calendars/primary/events/"+encodeURIComponent(id),"PATCH",payload);
+      selectedCalendarDate=newDate;await syncGoogleCalendar();renderCalendar();toast("Event moved.");
+    }catch(error){toast("Couldn't move event: "+error.message);}
+  }
   function renderCalendar(){
     const board=$("#calendar-grid");if(!board)return;
     const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();
@@ -406,7 +426,7 @@
         let lane=0;while(lanes[lane]!==undefined&&lanes[lane]>=startIndex)lane++;
         lanes[lane]=endIndex;
         const label=(e.start<dates[0]?"‹ ":"")+(e.title||"")+(e.end>dates[6]?" ›":"");
-        return '<button class="teamup-event-bar '+e.color+'" style="grid-column:'+(startIndex+1)+'/'+(Math.max(startIndex+1,endIndex+2))+';grid-row:'+(lane+2)+'" data-board-event="'+esc(e.id)+'" data-board-kind="'+e.kind+'" title="'+esc(e.title)+'">'+esc(label)+'</button>';
+        return '<button draggable="true" class="teamup-event-bar '+e.color+'" style="grid-column:'+(startIndex+1)+'/'+(Math.max(startIndex+1,endIndex+2))+';grid-row:'+(lane+2)+'" data-board-event="'+esc(e.id)+'" data-board-kind="'+e.kind+'" title="'+esc(e.title)+'">'+esc(label)+'</button>';
       }).join("");
       const dayButtons=dates.map(key=>{const d=new Date(key+"T12:00:00"),inMonth=d.getMonth()===month;return '<button class="teamup-date-cell '+(inMonth?"":"outside")+' '+(key===today?"today":"")+' '+(key===selectedCalendarDate?"selected":"")+'" data-calendar-day="'+key+'"><span>'+d.getDate()+'</span></button>';}).join("");
       rowsHtml.push('<div class="teamup-week-row"><div class="teamup-week-content" style="--event-lanes:'+Math.max(1,lanes.length)+'">'+dayButtons+bars+'</div></div>');
@@ -415,7 +435,16 @@
     board.classList.toggle("agenda-view",calendarView==="agenda");
     board.classList.toggle("four-week-view",calendarView==="4weeks");
     board.closest(".teamup-main")?.classList.toggle("is-agenda-view",calendarView==="agenda");
-    board.querySelectorAll("[data-calendar-day]").forEach(b=>b.onclick=()=>{selectedCalendarDate=b.dataset.calendarDay;renderCalendar();});
+    board.querySelectorAll("[data-calendar-day]").forEach(b=>{
+      b.onclick=()=>{selectedCalendarDate=b.dataset.calendarDay;renderCalendar();};
+      b.ondragover=e=>{e.preventDefault();b.classList.add("drop-target");};
+      b.ondragleave=()=>b.classList.remove("drop-target");
+      b.ondrop=e=>{e.preventDefault();b.classList.remove("drop-target");const raw=e.dataTransfer.getData("text/plain");if(!raw)return;const parts=raw.split(":");moveCalendarItem(parts[0],parts.slice(1).join(":"),b.dataset.calendarDay);};
+    });
+    board.querySelectorAll("[data-board-event]").forEach(b=>{
+      b.ondragstart=e=>{e.dataTransfer.setData("text/plain",b.dataset.boardKind+":"+b.dataset.boardEvent);e.dataTransfer.effectAllowed="move";b.classList.add("dragging");};
+      b.ondragend=()=>b.classList.remove("dragging");
+    });
     board.querySelectorAll("[data-board-event]").forEach(b=>b.onclick=()=>{if(b.dataset.boardKind==="google")editGoogleEvent(b.dataset.boardEvent);else go("tasks");});
     $$(".teamup-view-switch [data-calendar-view]").forEach(b=>b.classList.toggle("selected",b.dataset.calendarView===calendarView));
     const events=googleEvents.filter(e=>googleEventDate(e)===selectedCalendarDate).sort((a,b)=>(a.start?.dateTime||a.start?.date||"").localeCompare(b.start?.dateTime||b.start?.date||""));
@@ -432,13 +461,34 @@
       (upcoming.length?upcoming.map(e=>'<div class="home-calendar-event"><span>'+esc(new Date(googleEventDate(e)+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}))+'</span><strong>'+esc(e.summary||"(No title)")+'</strong><small>'+esc(googleEventTime(e))+'</small></div>').join(""):'<p class="muted">'+(googleAccessToken?"No upcoming events in this month.":"Connect Google Calendar to see your schedule here.")+'</p>');
     host.querySelector("[data-go=calendar]")?.addEventListener("click",()=>go("calendar"));
   }
+  function clockInputValue(value,fallback){
+    if(!value)return fallback;
+    return new Date(value).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true});
+  }
+  function parseClock(value){
+    const raw=String(value||"").trim().toUpperCase().replace(/\s+/g,"");
+    const m=raw.match(/^(\d{1,2})(?::(\d{2}))?(AM|PM)?$/);
+    if(!m)return null;
+    let hour=Number(m[1]),minute=Number(m[2]||0);
+    if(minute>59)return null;
+    if(m[3]){if(hour<1||hour>12)return null;hour=hour%12+(m[3]==="PM"?12:0);}
+    else if(hour>23)return null;
+    return{hour,minute};
+  }
+  function dateTimeValue(date,time){
+    const t=parseClock(time);if(!t)return null;
+    const d=new Date(date+"T00:00:00");d.setHours(t.hour,t.minute,0,0);return d;
+  }
   function showCalendarForm(event=null){
     if(!googleAccessToken){toast("Connect Google Calendar before adding events.");return;}
     const form=$("#calendar-event-form");
+    const startDate=event?(event.start?.date||googleEventDate(event)):selectedCalendarDate;
+    const endExclusive=event?.end?.date||null;
     form.elements.summary.value=event?.summary||"";
-    form.elements.date.value=event?(event.start?.date||googleEventDate(event)):selectedCalendarDate;
-    form.elements.start.value=event?.start?.dateTime?new Date(event.start.dateTime).toTimeString().slice(0,5):"09:00";
-    form.elements.end.value=event?.end?.dateTime?new Date(event.end.dateTime).toTimeString().slice(0,5):"10:00";
+    form.elements.date.value=startDate;
+    form.elements.endDate.value=endExclusive?calendarAddDays(endExclusive,-1):(event?.end?.dateTime?googleEventDate({start:event.end}):startDate);
+    form.elements.start.value=clockInputValue(event?.start?.dateTime,"9:00 AM");
+    form.elements.end.value=clockInputValue(event?.end?.dateTime,"10:00 AM");
     form.elements.description.value=event?.description||"";
     form.elements.eventId.value=event?.id||"";
     $("#calendar-form-title").textContent=event?"Edit calendar event":"New calendar event";
@@ -466,9 +516,11 @@
   $("#calendar-event-form").addEventListener("submit",async e=>{
     e.preventDefault();if(!googleAccessToken){toast("Reconnect Google Calendar first.");return;}
     const form=e.currentTarget,v=Object.fromEntries(new FormData(form));
-    if(v.end<=v.start){toast("End time must be after start time.");return;}
+    const startAt=dateTimeValue(v.date,v.start),endAt=dateTimeValue(v.endDate,v.end);
+    if(!startAt||!endAt){toast("Enter a valid time, e.g. 9:30 AM or 14:30.");return;}
+    if(endAt<=startAt){toast("End date and time must be after the start.");return;}
     const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
-    const payload={summary:v.summary.trim(),description:v.description,start:{dateTime:new Date(v.date+"T"+v.start).toISOString(),timeZone:tz},end:{dateTime:new Date(v.date+"T"+v.end).toISOString(),timeZone:tz}};
+    const payload={summary:v.summary.trim(),description:v.description,start:{dateTime:startAt.toISOString(),timeZone:tz},end:{dateTime:endAt.toISOString(),timeZone:tz}};
     try{
       if(v.eventId)await googleApi("calendars/primary/events/"+encodeURIComponent(v.eventId),"PATCH",payload);
       else await googleApi("calendars/primary/events","POST",payload);
