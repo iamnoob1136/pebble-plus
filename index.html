@@ -18,21 +18,12 @@
         <span class="brand-mark">p<span>+</span></span>
         <span class="brand-name">pebble<span>+</span></span>
       </a>
-      <div class="workspace-label">WORKSPACE</div>
+      <div class="workspace-label">YOUR SPACE</div>
       <nav class="main-nav" aria-label="Main navigation">
-        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Overview</button>
-        <button class="nav-item" data-view="planner"><span class="nav-icon">▦</span>My day</button>
-        <button class="nav-item" data-view="calendar"><span class="nav-icon">▣</span>Calendar</button>
-        <button class="nav-item" data-view="smartplan"><span class="nav-icon">◷</span>Smart plan</button>
-        <button class="nav-item" data-view="tasks"><span class="nav-icon">☷</span>Tasks <span class="nav-count" id="task-count">0</span></button>
-        <button class="nav-item" data-view="habits"><span class="nav-icon">✳</span>Habits</button>
-        <button class="nav-item" data-view="focus"><span class="nav-icon">◷</span>Focus</button>
-        <button class="nav-item" data-view="momentum"><span class="nav-icon">✦</span>Momentum</button>
-      </nav>
-      <div class="workspace-label second-label">YOUR LIFE</div>
-      <nav class="main-nav" aria-label="Life navigation">
-        <button class="nav-item" data-view="notes"><span class="nav-icon">▤</span>Notes</button>
-        <button class="nav-item" data-view="goals"><span class="nav-icon">↗</span>Goals</button>
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Today</button>
+        <button class="nav-item" data-view="smartplan"><span class="nav-icon">◷</span>Plan</button>
+        <button class="nav-item" data-view="calendar"><span class="nav-icon">▦</span>Calendar</button>
+        <button class="nav-item" data-view="library"><span class="nav-icon">▤</span>Library</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="upgrade-card">
@@ -67,23 +58,9 @@
           <div class="date-pill"><span class="date-dot"></span><span id="today-date"></span></div>
         </div>
 
-        <div class="hero-card">
-          <div class="hero-copy">
-            <div class="hero-kicker"><span>✦</span> A MOMENT FOR YOU</div>
-            <h2>Make your life<br><em>move differently.</em></h2>
-            <p>Study, work, move and make room for life. One intentional block at a time.</p>
-            <button class="text-button" data-go="planner">See your day <span>↗</span></button>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <div class="sun"></div><div class="hill hill-back"></div><div class="hill hill-front"></div>
-            <div class="tiny-star star-one">✳</div><div class="tiny-star star-two">✦</div>
-            <div class="art-note">take it<br>slowly.</div>
-          </div>
-        </div>
-
         <div class="section-heading">
-          <div><div class="eyebrow">THE BIG PICTURE</div><h2>Your day at a glance</h2></div>
-          <button class="subtle-button" data-go="planner">Open planner <span>↗</span></button>
+          <div><div class="eyebrow">THE BIG PICTURE</div><h2>Today, at a glance</h2></div>
+          <button class="subtle-button" data-go="planner">See my plan <span>↗</span></button>
         </div>
 
         <div class="stats-grid">
@@ -105,18 +82,6 @@
         </div>
 
         <article class="panel momentum-home-card" id="momentum-home-card"><div class="panel-heading"><div><div class="eyebrow">A SMALLER PLAN</div><h3>Today's Top 3</h3></div><button class="subtle-button" data-go="momentum">Open Momentum ↗</button></div><div id="momentum-home-list" class="momentum-home-list"></div></article>
-        <article class="panel personal-card">
-          <div class="panel-heading"><div><div class="eyebrow">YOUR CURRENT SEASON</div><h3>What matters right now</h3></div><span class="today-tag">PERSONAL PLAN</span></div>
-          <div class="personal-grid">
-            <div><span class="personal-label">ROLE</span><strong>Medical intern</strong></div>
-            <div><span class="personal-label">NEXT MILESTONE</span><strong>INI-CET · May 2027</strong></div>
-            <div><span class="personal-label">PRIMARY SUBJECT</span><strong>Microbiology</strong></div>
-            <div><span class="personal-label">STUDY TARGET</span><strong>4–5 hours on study days</strong></div>
-            <div><span class="personal-label">FITNESS</span><strong>Badminton · home workouts</strong></div>
-            <div><span class="personal-label">WEEKLY RESET</span><strong>Sunday · 8:30 AM wake-up</strong></div>
-          </div>
-          <p class="muted personal-note">Your agenda stays flexible around internship duties. No hospital duty timings have been assumed.</p>
-        </article>
         <article class="panel home-calendar-panel" id="home-calendar-events"></article>
         <div class="dashboard-grid">
           <article class="panel tasks-panel">
@@ -142,6 +107,7 @@
 
       <section class="content hidden" id="view-smartplan">
         <div class="page-heading"><div><div class="eyebrow">MAKE TIME FOR WHAT MATTERS</div><h1>Your <em>smart plan.</em></h1><p class="subheading">Turn your open tasks into a realistic week, with room for real life.</p></div><button class="new-button" id="smartplan-run">↻ Build my schedule</button></div>
+        <div class="simple-shortcuts"><button class="simple-shortcut" data-go="tasks"><strong>Task list</strong><span>Capture, sort and complete tasks →</span></button><button class="simple-shortcut" data-go="momentum"><strong>Get unstuck</strong><span>Brain dump, break down and focus →</span></button></div>
         <div class="smartplan-settings-grid">
           <article class="panel smartplan-settings">
             <div class="panel-heading"><div><div class="eyebrow">YOUR AVAILABLE TIME</div><h3>Planning window</h3></div><span class="smartplan-icon">◷</span></div>
@@ -248,6 +214,16 @@
           <div class="calendar-form-actions"><button type="button" class="cancel-button" id="calendar-form-cancel">Cancel</button><button class="new-button" type="submit">Save to Google Calendar</button></div><input type="hidden" name="eventId">
         </form>
         <p class="calendar-footnote">Events are read from Google Calendar when you connect or refresh. Changes made in Pebble+ are written back to Google Calendar. Access tokens stay in this browser session.</p>
+      </section>
+
+      <section class="content hidden" id="view-library">
+        <div class="page-heading"><div><div class="eyebrow">THE SUPPORTING TOOLS</div><h1>Your <em>library.</em></h1><p class="subheading">A few useful spaces, kept out of the way until you need them.</p></div></div>
+        <div class="library-grid">
+          <button class="library-card" data-go="habits"><span class="library-card-icon habit">✳</span><strong>Habits</strong><small>Small routines you want to keep.</small><span class="library-card-link">Open habits →</span></button>
+          <button class="library-card" data-go="focus"><span class="library-card-icon focus">◷</span><strong>Focus</strong><small>A quiet timer for one thing at a time.</small><span class="library-card-link">Start a focus session →</span></button>
+          <button class="library-card" data-go="notes"><span class="library-card-icon notes">▤</span><strong>Notes</strong><small>Keep thoughts and useful details.</small><span class="library-card-link">Open notes →</span></button>
+          <button class="library-card" data-go="goals"><span class="library-card-icon goals">↗</span><strong>Goals</strong><small>Remember the direction behind the tasks.</small><span class="library-card-link">Open goals →</span></button>
+        </div>
       </section>
 
       <section class="content hidden" id="view-tasks">
