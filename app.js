@@ -149,7 +149,7 @@
   const localISODate=(date)=>{const d=new Date(date.getTime()-date.getTimezoneOffset()*60000);return d.toISOString().slice(0,10);};
   const addDays=(date,days)=>{const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+days);return localISODate(d);};
   const numberWords={one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10",eleven:"11",twelve:"12",fifteen:"15",twenty:"20",thirty:"30"};
-  function cleanVoiceText(value){return value.toLowerCase().replace(/[.,!?]/g," ").replace(/\\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty)\\b/g,w=>numberWords[w]).replace(/\\s+/g," ").trim();}
+  function cleanVoiceText(value){return value.toLowerCase().replace(/[.,!?]/g," ").replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty)\b/g,w=>numberWords[w]).replace(/\s+/g," ").trim();}
   function makeVoiceSuggestions(raw){
     const text=cleanVoiceText(raw),today=localISODate(new Date());
     if(!text)return [];
@@ -165,15 +165,15 @@
       ];
       return steps.map(([title,offset])=>({title,dueDate:addDays(today,offset),priority:offset===0?"high":"medium"}));
     }
-    const qty=text.match(/\\b(\\d+)\\s*(pages?|chapters?|minutes?|mins?|hours?|questions?|mcqs?|words?|items?|sets?)\\b/);
+    const qty=text.match(/\b(\d+)\s*(pages?|chapters?|minutes?|mins?|hours?|questions?|mcqs?|words?|items?|sets?)\b/);
     if(qty){
       const unit=qty[2].replace(/s$/,"");
       let action=text.replace(/^(i want to |i need to |i should |please |can you add |add |remind me to |i will |i'll )/,"");
-      action=action.replace(/\\b(today|tonight|this evening|before bed|please)\\b/g,"").trim();
+      action=action.replace(/\b(today|tonight|this evening|before bed|please)\b/g,"").trim();
       action=action.charAt(0).toUpperCase()+action.slice(1);
       return [{title:action,dueDate:today,priority:"medium"}];
     }
-    let action=text.replace(/^(i want to |i need to |i should |please |can you add |add |remind me to |i will |i'll |today i want to )/,"").replace(/\\b(today|tonight|please)\\b/g,"").trim();
+    let action=text.replace(/^(i want to |i need to |i should |please |can you add |add |remind me to |i will |i'll |today i want to )/,"").replace(/\b(today|tonight|please)\b/g,"").trim();
     if(action.length>2)return [{title:action.charAt(0).toUpperCase()+action.slice(1),dueDate:today,priority:"medium"}];
     return [];
   }
