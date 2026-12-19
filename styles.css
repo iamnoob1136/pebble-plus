@@ -414,3 +414,14 @@ body.dark .library-card-link{color:#b4d1b3}
 .teamup-date-cell{display:block!important;grid-row:1!important;min-height:28px}
 .teamup-event-bar{display:block;min-height:19px}
 .teamup-board.agenda-view{display:none!important}
+
+
+/* Faster event editing and direct calendar rescheduling */
+.calendar-form-grid .calendar-title-field{grid-column:1/-1}
+.calendar-form-grid label{font-weight:600;color:var(--ink)}
+.calendar-form-grid label .time-hint{display:inline;font-size:10px;font-weight:400;color:var(--muted);margin-left:4px}
+.calendar-form-grid input[type="text"]{font-variant-numeric:tabular-nums}
+.teamup-date-cell.drop-target{background:var(--green-pale)!important;outline:2px dashed var(--green-dark);outline-offset:-3px}
+.teamup-event-bar{cursor:grab;touch-action:pan-y}
+.teamup-event-bar:active{cursor:grabbing}
+.teamup-event-bar.dragging{opacity:.4}
